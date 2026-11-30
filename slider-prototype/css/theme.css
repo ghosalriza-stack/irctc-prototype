@@ -1,0 +1,103 @@
+/* ==========================================================================
+   DESIGN TOKENS (SLIDER PROTOTYPE THEME)
+   Modify these values to change fonts, colors, spacing, and styles across
+   all screens in one single place.
+   ========================================================================== */
+
+:root {
+  /* --- Typography --- */
+  --font-family-base: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  --font-family-display: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+
+  /* Responsive Font Size Scales for the 5 Slider Stages */
+  /* Stage 1: Reassuring Simplicity (Huge, high-contrast, effortless) */
+  --stage1-font-size-hero: 26px;
+  --stage1-font-size-title: 22px;
+  --stage1-font-size-body: 19px;
+
+  /* Stage 2: Guided Choices (Large, readable) */
+  --stage2-font-size-hero: 22px;
+  --stage2-font-size-title: 19px;
+  --stage2-font-size-body: 16px;
+
+  /* Stage 3: Balanced Overview (Standard comfortable) */
+  --stage3-font-size-hero: 19px;
+  --stage3-font-size-title: 16px;
+  --stage3-font-size-body: 14px;
+
+  /* Stage 4: Power Comparison (Crisp, information-dense) */
+  --stage4-font-size-hero: 17px;
+  --stage4-font-size-title: 14px;
+  --stage4-font-size-body: 13px;
+
+  /* Stage 5: Deep Explorer (Compact, technical, high-density) */
+  --stage5-font-size-hero: 16px;
+  --stage5-font-size-title: 13px;
+  --stage5-font-size-body: 12px;
+
+  /* --- Color Palette --- */
+  --color-primary-start: #ff5722;
+  --color-primary-end: #ff9800;
+  --color-primary: #ff5722;
+  --color-primary-hover: #e64a19;
+  --color-primary-light: #fff3e0;
+
+  /* Action / CTA buttons */
+  --color-cta: #e53935;
+  --color-cta-hover: #d32f2f;
+  --color-cta-text: #ffffff;
+
+  /* Neutral surfaces */
+  --color-bg-app: #f4f5f7;
+  --color-bg-card: #ffffff;
+  --color-bg-subtle: #f8f9fa;
+
+  /* Text colors */
+  --color-text-main: #212121;
+  --color-text-muted: #555555;
+  --color-text-light: #888888;
+
+  /* Borders */
+  --color-border: #e0e0e0;
+  --color-border-card: #e2e8f0;
+
+  /* Status Colors */
+  --color-success: #2e7d32;
+  --color-success-bg: #e8f5e9;
+  --color-warning: #e65100;
+  --color-warning-bg: #fff3e0;
+  --color-danger: #c62828;
+  --color-danger-bg: #ffebee;
+  --color-info: #1565c0;
+  --color-info-bg: #e3f2fd;
+
+  /* Slider Track Gradient Colors */
+  --slider-color-stage1: #e53935; /* Calm / Reassuring */
+  --slider-color-stage2: #f97316; /* Guided */
+  --slider-color-stage3: #0284c7; /* Balanced */
+  --slider-color-stage4: #059669; /* Detailed */
+  --slider-color-stage5: #7c3aed; /* Deep Explorer */
+
+  /* Spacing */
+  --space-xs: 8px;
+  --space-sm: 12px;
+  --space-md: 16px;
+  --space-lg: 20px;
+  --space-xl: 24px;
+
+  /* Radii */
+  --radius-sm: 6px;
+  --radius-md: 12px;
+  --radius-lg: 18px;
+  --radius-xl: 26px;
+  --radius-pill: 9999px;
+
+  /* Shadows */
+  --shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.08);
+  --shadow-md: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+  --shadow-lg: 0 10px 20px -3px rgba(0, 0, 0, 0.12);
+
+  /* Mobile Phone Dimensions */
+  --phone-width: 420px;
+  --phone-height: 890px;
+}

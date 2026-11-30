@@ -1,0 +1,386 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>Design–Redesign v3: OpenAI Realtime Route Intelligence</title>
+
+  <!-- External Leaflet CSS for Map visualization -->
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+
+  <!-- Design Tokens & Main Application Styles -->
+  <link rel="stylesheet" href="css/theme.css">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+  <!-- ======================================================================
+       MOBILE PHONE CONTAINER (Simulates smartphone screen)
+       ====================================================================== -->
+  <main class="app-container-wrapper">
+    <!-- Phone Notch -->
+    <div class="phone-notch"></div>
+
+    <!-- Scrollable Screen Viewport -->
+    <div class="app-viewport">
+
+      <!-- ==============================================================
+           SCREEN 1: HOME (Grid of Services)
+           ============================================================== -->
+      <section id="screen-home" class="app-screen active">
+        <div class="screen-header-gradient home-header">
+          <div class="home-logo-row">
+            <div style="display: flex; align-items: center; gap: 8px;">
+              <span style="font-size: 22px;">💬</span>
+              <span class="home-app-title">IRCTC RAIL CONNECT</span>
+            </div>
+            <button class="btn-header-key" id="btn-header-key" title="OpenAI API Key Settings">
+              🔑 AI Key
+            </button>
+          </div>
+        </div>
+
+        <div class="services-grid-container">
+          <div class="services-grid">
+            <button class="service-card primary-train" id="service-train-btn">
+              <span class="badge-clickable">Tap here</span>
+              <div class="service-icon-box">🚆</div>
+              <div class="service-title">Train</div>
+            </button>
+
+            <button class="service-card disabled">
+              <div class="service-icon-box">✈️</div>
+              <div class="service-title">Flights</div>
+            </button>
+
+            <button class="service-card disabled">
+              <div class="service-icon-box">🚌</div>
+              <div class="service-title">Bus</div>
+            </button>
+
+            <button class="service-card disabled">
+              <div class="service-icon-box">🏨</div>
+              <div class="service-title">Hotel</div>
+            </button>
+
+            <button class="service-card disabled">
+              <div class="service-icon-box">🏖️</div>
+              <div class="service-title">Tourism</div>
+            </button>
+
+            <button class="service-card disabled">
+              <div class="service-icon-box">▶️</div>
+              <div class="service-title">IRCTC on YouTube</div>
+            </button>
+
+            <button class="service-card disabled">
+              <div class="service-icon-box">🛏️</div>
+              <div class="service-title">Retiring Room</div>
+            </button>
+
+            <button class="service-card disabled">
+              <div class="service-icon-box">🍽️</div>
+              <div class="service-title">Order Food In Train</div>
+            </button>
+          </div>
+
+          <div class="section-label">BILLS & SHOP</div>
+          <div class="services-grid" style="grid-template-columns: repeat(4, 1fr);">
+            <button class="service-card disabled">
+              <div class="service-icon-box">📱</div>
+              <div class="service-title">Recharge & Bills</div>
+            </button>
+            <button class="service-card disabled">
+              <div class="service-icon-box">🛒</div>
+              <div class="service-title">Grocery</div>
+            </button>
+            <button class="service-card disabled">
+              <div class="service-icon-box">🍳</div>
+              <div class="service-title">Kitchen</div>
+            </button>
+            <button class="service-card disabled">
+              <div class="service-icon-box">👕</div>
+              <div class="service-title">Apparel</div>
+            </button>
+          </div>
+        </div>
+      </section>
+
+
+      <!-- ==============================================================
+           SCREEN 2: TRAIN SEARCH
+           ============================================================== -->
+      <section id="screen-search" class="app-screen">
+        <div class="screen-header-gradient">
+          <div class="header-top-row">
+            <div class="header-left-group">
+              <button class="back-btn" id="back-from-search" aria-label="Back">‹</button>
+              <div>
+                <div class="header-title">TRAIN SEARCH</div>
+                <div class="header-timestamp">Realtime Route Intelligence</div>
+              </div>
+            </div>
+            <button class="btn-header-key" title="OpenAI API Key Settings">
+              🔑 AI Key
+            </button>
+          </div>
+        </div>
+
+        <div class="search-form-card">
+          <!-- Station Selection Row -->
+          <div class="station-inputs-row">
+            <div class="station-input-block">
+              <label>From</label>
+              <select id="search-from-station" class="station-select"></select>
+            </div>
+
+            <button class="station-swap-btn" id="btn-swap-stations" title="Swap From and To stations">
+              ⇄
+            </button>
+
+            <div class="station-input-block" style="text-align: right;">
+              <label>To</label>
+              <select id="search-to-station" class="station-select" style="text-align-last: right;"></select>
+            </div>
+          </div>
+
+          <!-- Class and Quota Filters -->
+          <div class="filter-row">
+            <div class="filter-col">
+              <label>Class</label>
+              <select id="search-class" class="filter-select">
+                <option value="ALL">All Classes</option>
+                <option value="SL">Sleeper (SL)</option>
+                <option value="3A">AC 3 Tier (3A)</option>
+                <option value="2A">AC 2 Tier (2A)</option>
+              </select>
+            </div>
+
+            <div class="filter-col">
+              <label>Quota</label>
+              <select id="search-quota" class="filter-select">
+                <option value="GENERAL">GENERAL</option>
+                <option value="LADIES">LADIES</option>
+                <option value="TATKAL">TATKAL</option>
+              </select>
+            </div>
+          </div>
+
+          <!-- Departure Date Selector -->
+          <div style="margin-bottom: 8px;">
+            <label style="font-size: 11px; color: var(--color-text-muted); font-weight: 600;">Departure Date</label>
+            <div style="font-size: 14px; font-weight: 700; color: #e53935; margin: 4px 0 8px 0;" id="search-date-display">
+              Wed, 4 Nov 2026
+            </div>
+          </div>
+
+          <!-- Horizontal Date Chips -->
+          <div class="date-chips-container" id="date-chips-row"></div>
+
+          <!-- Search Button -->
+          <button class="btn-search-trains" id="btn-execute-search">
+            SEARCH TRAINS
+          </button>
+        </div>
+
+        <!-- Recent Searches Shortcut -->
+        <div style="padding: 0 16px;">
+          <div class="section-label">Recent Searches</div>
+          <div style="background: #fff; padding: 10px 14px; border-radius: 10px; margin-bottom: 8px; box-shadow: 0 1px 3px rgba(0,0,0,0.06); cursor: pointer;" id="recent-search-varkala">
+            <div style="font-weight: 700; font-size: 13px;">VAK → HWH (Kolkata)</div>
+            <div style="font-size: 11px; color: #e53935; font-weight: 700;">Wednesday • Triggers OpenAI Alternate Routes ›</div>
+          </div>
+        </div>
+      </section>
+
+
+      <!-- ==============================================================
+           SCREEN 3: RESULTS (Direct Trains OR OpenAI Alternate Paths)
+           ============================================================== -->
+      <section id="screen-results" class="app-screen">
+        <div class="screen-header-gradient">
+          <div class="header-top-row">
+            <div class="header-left-group">
+              <button class="back-btn" id="back-from-results" aria-label="Back">‹</button>
+              <div>
+                <div class="header-title" id="results-header-title">VARKALA TO KOLKATA</div>
+                <div class="header-timestamp">Generative UI Continuum</div>
+              </div>
+            </div>
+            <button class="btn-header-key" title="OpenAI API Key Settings">
+              🔑 AI Key
+            </button>
+          </div>
+        </div>
+
+        <!-- ==========================================================
+             CONTINUUM SLIDER PANEL (Clean, No tags above slider)
+             ========================================================== -->
+        <div class="stage-slider-panel" id="results-stage-slider-panel">
+          <!-- Butter-Smooth Continuous Slider (stops anywhere, zero clipping) -->
+          <div class="slider-control-wrapper">
+            <input type="range" min="1" max="5" step="0.01" value="2" class="stage-range-slider" id="main-stage-slider" aria-label="Level of assistance slider">
+          </div>
+
+          <!-- Only First & Last Labels -->
+          <div class="slider-labels-row">
+            <button class="slider-end-label left-label" id="slider-label-first" data-target-val="1">
+              1: Voice
+            </button>
+            <button class="slider-end-label right-label" id="slider-label-last" data-target-val="5">
+              5: Explorer
+            </button>
+          </div>
+        </div>
+
+        <!-- Dynamic Content Area -->
+        <div id="results-content-area"></div>
+      </section>
+
+
+      <!-- ==============================================================
+           SCREEN 4: BOOKING (UNCHANGED SCREEN)
+           ============================================================== -->
+      <section id="screen-booking" class="app-screen">
+        <div class="screen-header-gradient">
+          <div class="header-top-row">
+            <div class="header-left-group">
+              <button class="back-btn" id="back-from-booking" aria-label="Back">‹</button>
+              <div>
+                <div class="header-title">PASSENGER DETAILS</div>
+                <div class="header-timestamp">Step 4 of 4</div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="booking-container">
+          <div class="booking-static-banner">
+            🔒 Unchanged screen — Identical for every user
+          </div>
+
+          <div class="booking-summary-card" id="booking-summary-content"></div>
+
+          <div class="passenger-form-card">
+            <div style="font-size: 13px; font-weight: 700; margin-bottom: 10px;">Passenger Information</div>
+            <div style="margin-bottom: 10px;">
+              <label style="font-size: 11px; color: #666; display: block; margin-bottom: 2px;">Full Name</label>
+              <input type="text" class="form-input" value="Aarav Sharma">
+            </div>
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px;">
+              <div>
+                <label style="font-size: 11px; color: #666; display: block; margin-bottom: 2px;">Age</label>
+                <input type="number" class="form-input" value="24">
+              </div>
+              <div>
+                <label style="font-size: 11px; color: #666; display: block; margin-bottom: 2px;">Gender</label>
+                <select class="form-input">
+                  <option>Male</option>
+                  <option>Female</option>
+                </select>
+              </div>
+            </div>
+          </div>
+
+          <div class="fare-breakdown-card">
+            <div style="font-size: 13px; font-weight: 700; margin-bottom: 10px;">Fare Details</div>
+            <div class="fare-row">
+              <span>Ticket Base Fare</span>
+              <span id="booking-base-fare">₹845</span>
+            </div>
+            <div class="fare-row">
+              <span>Reservation & Superfast</span>
+              <span>₹85</span>
+            </div>
+            <div class="fare-row total-row">
+              <span>Total Payable</span>
+              <span id="booking-total-fare">₹930</span>
+            </div>
+          </div>
+
+          <div style="background: #fff8e1; border: 1px solid #ffe082; color: #b78103; padding: 12px; border-radius: 8px; font-size: 12px; text-align: center; font-weight: 700; margin-bottom: 14px;">
+            ⚠️ Payment not connected (Concept Prototype)
+          </div>
+
+          <button class="btn-proceed-dummy" id="btn-complete-booking">
+            Confirm Booking
+          </button>
+        </div>
+      </section>
+
+    </div>
+
+    <!-- Bottom Navigation Bar -->
+    <nav class="bottom-nav-bar">
+      <button class="nav-tab-item active" onclick="window.navigateToScreen('screen-home')">
+        <span style="font-size: 18px;">🏠</span>
+        <span>Home</span>
+      </button>
+      <button class="nav-tab-item">
+        <span style="font-size: 18px;">👤</span>
+        <span>Account</span>
+      </button>
+      <button class="nav-tab-item">
+        <span style="font-size: 18px;">🛍️</span>
+        <span>Shop</span>
+      </button>
+      <button class="nav-tab-item">
+        <span style="font-size: 18px;">📑</span>
+        <span>Transactions</span>
+      </button>
+      <button class="nav-tab-item">
+        <span style="font-size: 18px;">⋯</span>
+        <span>More</span>
+      </button>
+    </nav>
+  </main>
+
+
+  <!-- ======================================================================
+       OPENAI API KEY SETTINGS MODAL
+       ====================================================================== -->
+  <div class="modal-overlay" id="api-key-modal">
+    <div class="modal-box" style="position: relative;">
+      <button id="btn-close-api-modal" aria-label="Close" style="position: absolute; top: 16px; right: 16px; background: none; border: none; font-size: 20px; color: #94a3b8; cursor: pointer; line-height: 1; padding: 4px;">✕</button>
+
+      <div style="font-size: 18px; font-weight: 800; color: #0f172a; margin-bottom: 8px;">
+        🔑 OpenAI Route Intelligence
+      </div>
+
+      <div style="font-size: 13px; color: #64748b; line-height: 1.5; margin-bottom: 14px;">
+        Add your OpenAI API key to enable live, real-time alternative route reasoning using <strong>gpt-4o-mini</strong>.
+        <br><br>
+        Your key stays securely stored inside your browser's private localStorage and is never shared.
+      </div>
+
+      <div id="api-key-status-text" style="font-size: 12px; margin-bottom: 10px;"></div>
+
+      <input type="password" id="openai-api-key-input" class="form-input" placeholder="sk-proj-..." style="margin-bottom: 16px; font-family: monospace;">
+
+      <div style="display: flex; justify-content: space-between; align-items: center; gap: 8px;">
+        <button class="btn-secondary" id="btn-clear-api-key" style="color: #ef4444;">
+          Clear Key
+        </button>
+        <div style="display: flex; gap: 8px;">
+          <button class="btn-secondary" id="btn-cancel-api-key">Cancel</button>
+          <button class="btn-primary" id="btn-save-api-key">Save & Connect</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+
+  <!-- External Leaflet JS for OpenStreetMap -->
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+
+  <!-- Application Entry Point -->
+  <script type="module" src="js/app.js"></script>
+
+  <!-- Global Bridge for Bottom Nav -->
+  <script>
+    import('./js/app.js').then(module => {
+      window.navigateToScreen = module.navigateTo;
+    });
+  </script>
+</body>
+</html>

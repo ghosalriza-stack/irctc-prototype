@@ -1,0 +1,643 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="theme-color" content="#f97316">
+  <title>IRCTC Rail Connect Clone - 2026 Edition</title>
+
+  <!-- External Leaflet CSS for Map Visualization -->
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+
+  <!-- IRCTC Clone Theme & Styles -->
+  <link rel="stylesheet" href="css/theme.css?v=edge">
+  <link rel="stylesheet" href="css/style.css?v=edge">
+</head>
+<body>
+
+  <!-- ======================================================================
+       APPLICATION CONTAINER (Edge-to-Edge)
+       ====================================================================== -->
+  <main class="app-container-wrapper">
+
+    <!-- Scrollable Screen Viewport -->
+    <div class="app-viewport">
+
+      <!-- ==============================================================
+           SCREEN 1: HOME (IRCTC TRAIN SERVICES - IMAGE 1 CLONE)
+           ============================================================== -->
+      <section id="screen-home" class="app-screen active">
+        <div class="screen-header-gradient">
+          <div class="header-top-row">
+            <div class="header-left-group">
+              <button class="back-btn" aria-label="Back">‹</button>
+              <div class="header-title-box">
+                <div class="header-title" id="home-header-title">TRAIN</div>
+              </div>
+            </div>
+            <!-- Header Language Switch Pill -->
+            <div class="header-lang-switch">
+              <button type="button" class="lang-toggle-pill-btn active" data-lang="en">EN</button>
+              <span class="lang-divider">|</span>
+              <button type="button" class="lang-toggle-pill-btn" data-lang="hi">हिन्दी</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- BILINGUAL LANGUAGE SELECTION SECTION -->
+        <div class="home-language-section">
+          <div class="language-section-header">
+            <span class="lang-section-title" id="txt-choose-lang-title">🌐 Choose Language / भाषा चुनें</span>
+            <span class="lang-section-badge" id="txt-lang-badge">Dual Language</span>
+          </div>
+          <div class="language-cards-grid">
+            <button type="button" class="lang-choice-card active" id="card-lang-en" data-lang="en">
+              <div class="lang-choice-top">
+                <span class="lang-flag-icon">🇬🇧</span>
+                <span class="lang-radio-indicator"></span>
+              </div>
+              <div class="lang-choice-title">English</div>
+              <div class="lang-choice-sub" id="txt-en-sub">Standard English interface</div>
+            </button>
+            <button type="button" class="lang-choice-card" id="card-lang-hi" data-lang="hi">
+              <div class="lang-choice-top">
+                <span class="lang-flag-icon">🇮🇳</span>
+                <span class="lang-radio-indicator"></span>
+              </div>
+              <div class="lang-choice-title">हिन्दी</div>
+              <div class="lang-choice-sub" id="txt-hi-sub">हिंदी भाषा व आवाज़ सहायता</div>
+            </button>
+          </div>
+        </div>
+
+        <div class="home-service-grid-section">
+          <!-- 15 Squircles Grid Matching Image 1 Reference -->
+          <div class="irctc-squircle-grid">
+            <!-- Row 1 -->
+            <button class="irctc-squircle-item highlight-train" id="service-train-btn">
+              <div class="squircle-box">🚆</div>
+              <span class="squircle-label" id="sq-book-ticket">Book Ticket</span>
+            </button>
+
+            <button class="irctc-squircle-item">
+              <div class="squircle-box">🎫</div>
+              <span class="squircle-label" id="sq-my-bookings">My Bookings</span>
+            </button>
+
+            <button class="irctc-squircle-item">
+              <div class="squircle-box">📄</div>
+              <span class="squircle-label" id="sq-pnr-enquiry">PNR Enquiry</span>
+            </button>
+
+            <button class="irctc-squircle-item">
+              <div class="squircle-box">💳</div>
+              <span class="squircle-label" id="sq-last-txn">Last Transaction</span>
+            </button>
+
+            <button class="irctc-squircle-item">
+              <div class="squircle-box">🗺️</div>
+              <span class="squircle-label" id="sq-upcoming-journey">Upcoming Journey</span>
+            </button>
+
+            <!-- Row 2 -->
+            <button class="irctc-squircle-item">
+              <div class="squircle-box">📝</div>
+              <span class="squircle-label" id="sq-cancel-ticket">Cancel Ticket</span>
+            </button>
+
+            <button class="irctc-squircle-item">
+              <div class="squircle-box">⚠️</div>
+              <span class="squircle-label" id="sq-file-tdr">File TDR</span>
+            </button>
+
+            <button class="irctc-squircle-item">
+              <div class="squircle-box">🔄</div>
+              <span class="squircle-label" id="sq-refund-history">Refund History</span>
+            </button>
+
+            <button class="irctc-squircle-item">
+              <div class="squircle-box">👛</div>
+              <span class="squircle-label" id="sq-ewallet">IRCTC E-Wallet</span>
+            </button>
+
+            <button class="irctc-squircle-item">
+              <div class="squircle-box">📋</div>
+              <span class="squircle-label" id="sq-chart-vacancy">Chart Vacancy</span>
+            </button>
+
+            <!-- Row 3 -->
+            <button class="irctc-squircle-item">
+              <div class="squircle-box">📍</div>
+              <span class="squircle-label" id="sq-train-schedule">Train Schedule</span>
+            </button>
+
+            <button class="irctc-squircle-item">
+              <div class="squircle-box">📌</div>
+              <span class="squircle-label" id="sq-track-train">Track Your Train</span>
+            </button>
+
+            <button class="irctc-squircle-item">
+              <div class="squircle-box">🚇</div>
+              <span class="squircle-label" id="sq-delhi-metro">Delhi Metro</span>
+            </button>
+
+            <button class="irctc-squircle-item">
+              <div class="squircle-box">🧳</div>
+              <span class="squircle-label" id="sq-luggage-booking">Luggage Booking</span>
+            </button>
+
+            <button class="irctc-squircle-item">
+              <div class="squircle-box">🐾</div>
+              <span class="squircle-label" id="sq-pet-booking">Dog/Cats Booking</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Information Bar Matching Image 1 Reference -->
+        <div class="information-banner-box">
+          <div class="information-banner-title" id="txt-info-title">INFORMATION</div>
+          <div class="information-banner-desc" id="txt-info-desc">
+            Check arrival/departure time of booked train from <a href="https://www.indianrail.gov.in" target="_blank" style="color: #0284c7; text-decoration: underline;">www.indianrail.gov.in</a>, NTES or 139 for any changes.
+          </div>
+        </div>
+      </section>
+
+
+      <!-- ==============================================================
+           SCREEN 2: TRAIN SEARCH (IMAGE 2 CLONE)
+           ============================================================== -->
+      <section id="screen-search" class="app-screen">
+        <div class="screen-header-gradient">
+          <div class="header-top-row">
+            <div class="header-left-group">
+              <button class="back-btn" id="back-from-search" aria-label="Back">‹</button>
+              <div class="header-title-box">
+                <div class="header-title" id="search-header-title">TRAIN SEARCH</div>
+                <div class="header-subtitle" id="search-header-timestamp">5-NOV-2026 [14:55:49]</div>
+              </div>
+            </div>
+            <!-- Header Language Switch Pill -->
+            <div class="header-lang-switch">
+              <button type="button" class="lang-toggle-pill-btn active" data-lang="en">EN</button>
+              <span class="lang-divider">|</span>
+              <button type="button" class="lang-toggle-pill-btn" data-lang="hi">हिन्दी</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="irctc-search-card">
+          <!-- Station Selection Row (Editable Origin & Destination) -->
+          <div class="station-select-row">
+            <div class="station-field-block interactive" id="btn-select-from-station" title="Tap to select origin station">
+              <div class="field-micro-label"><span id="lbl-from-text">From</span> <span class="station-edit-badge" id="lbl-from-change">Change ▾</span></div>
+              <div class="station-code-text" id="display-from-code">PUNE</div>
+              <div class="station-subname-text" id="display-from-name">PUNE JN.</div>
+              <!-- Hidden select for form handling -->
+              <select id="search-from-station" style="display: none;"></select>
+            </div>
+
+            <button class="btn-swap-stations-clone" id="btn-swap-stations" title="Swap From and To">
+              ⇄
+            </button>
+
+            <div class="station-field-block right interactive" id="btn-select-to-station" title="Tap to select destination station">
+              <div class="field-micro-label"><span class="station-edit-badge" id="lbl-to-change">Change ▾</span> <span id="lbl-to-text">To</span></div>
+              <div class="station-code-text" id="display-to-code">HWH</div>
+              <div class="station-subname-text" id="display-to-name">HOWRAH (KOLKATA)</div>
+              <!-- Hidden select for form handling -->
+              <select id="search-to-station" style="display: none;"></select>
+            </div>
+          </div>
+
+          <div class="form-inner-divider"></div>
+
+          <!-- Class & Quota Row -->
+          <div class="class-quota-row">
+            <div class="class-quota-col">
+              <div class="field-micro-label" id="lbl-class-title">Class</div>
+              <div class="field-value-text" id="lbl-class-value">All Classes</div>
+            </div>
+            <div class="class-quota-col right">
+              <div class="field-micro-label" id="lbl-quota-title">Quota</div>
+              <div class="field-value-text" id="lbl-quota-value">GENERAL</div>
+            </div>
+          </div>
+
+          <div class="form-inner-divider"></div>
+
+          <!-- Departure Date Row (Orange Border Box + Date Chips) -->
+          <div class="date-selector-row">
+            <div class="departure-date-box" id="btn-search-calendar-pop" title="Tap to select any date from calendar">
+              <div class="dep-date-label" id="lbl-dep-date-title">Departure Date</div>
+              <div class="dep-date-val">
+                <span>📅</span>
+                <span id="search-date-display">Mon, 2 Nov 2026</span>
+              </div>
+            </div>
+
+            <!-- 3 Date Chips Matching Image 2 Reference -->
+            <div class="chips-side-scroll" id="date-chips-row"></div>
+          </div>
+
+          <!-- Checkboxes Row -->
+          <div class="checkbox-row">
+            <label>
+              <input type="checkbox" id="chk-flexible">
+              <span id="lbl-flexible">Flexible with Date</span>
+            </label>
+            <label>
+              <input type="checkbox" id="chk-connecting">
+              <span id="lbl-connecting">Connecting Journey Booking</span>
+            </label>
+          </div>
+
+          <div class="form-inner-divider"></div>
+
+          <!-- Concession Dropdown -->
+          <div class="concession-row">
+            <span id="lbl-concession">Concession | None</span>
+            <span>∨</span>
+          </div>
+
+          <!-- Big Coral-Red Search Trains Button -->
+          <button class="btn-search-trains-clone" id="btn-execute-search">
+            SEARCH TRAINS
+          </button>
+        </div>
+
+        <!-- Recent Searches & Quick Scenarios Matching Image 2 Reference -->
+        <div class="recent-searches-section">
+          <div class="section-headline-clone">
+            <span id="txt-recent-searches-title">Recent Searches</span>
+          </div>
+
+          <div class="recent-cards-row">
+            <!-- Preset 1: Pune to Kolkata (Monday) -> Demonstrates 148 km distance & alternate paths -->
+            <div class="recent-search-card-clone" id="recent-search-pune">
+              <div class="recent-route-head">
+                <span>PUNE</span>
+                <span>→</span>
+                <span>HWH</span>
+              </div>
+              <div class="recent-subnames">
+                <span id="txt-recent-from-1">PUNE JN.</span>
+                <span id="txt-recent-to-1">HOWRAH</span>
+              </div>
+              <div class="recent-meta-row">
+                <span id="txt-recent-meta-1" style="color: #ff5252; font-weight: 700;">Monday (0 Direct)</span>
+                <span id="txt-recent-class-1">All Classes</span>
+              </div>
+            </div>
+
+            <!-- Preset 2: Sealdah to Pune (Normal direct train scenario) -->
+            <div class="recent-search-card-clone" id="recent-search-sdah-direct">
+              <div class="recent-route-head">
+                <span>SDAH</span>
+                <span>→</span>
+                <span>PUNE</span>
+              </div>
+              <div class="recent-subnames">
+                <span id="txt-recent-from-2">SEALDAH</span>
+                <span id="txt-recent-to-2">PUNE JN.</span>
+              </div>
+              <div class="recent-meta-row">
+                <span id="txt-recent-meta-2">04 Jan 2027</span>
+                <span id="txt-recent-class-2">All Classes</span>
+              </div>
+            </div>
+
+            <!-- Preset 3: Varkala to Howrah (Wednesday) -->
+            <div class="recent-search-card-clone" id="recent-search-varkala">
+              <div class="recent-route-head">
+                <span>VAK</span>
+                <span>→</span>
+                <span>HWH</span>
+              </div>
+              <div class="recent-subnames">
+                <span id="txt-recent-from-3">VARKALA</span>
+                <span id="txt-recent-to-3">HOWRAH</span>
+              </div>
+              <div class="recent-meta-row">
+                <span id="txt-recent-meta-3" style="color: #0284c7; font-weight: 700;">Wednesday</span>
+                <span id="txt-recent-class-3">All Classes</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="section-headline-clone">
+            <span id="txt-favourite-journey-title">Favourite Journey</span>
+            <span id="txt-fav-view-all" style="color: #0284c7; font-size: 11px; font-weight: 600; cursor: pointer;">View All</span>
+          </div>
+
+          <div class="recent-cards-row">
+            <div class="recent-search-card-clone" style="flex: 0 0 240px;">
+              <div class="recent-route-head">
+                <span>GGN</span>
+                <span>→</span>
+                <span>JP</span>
+              </div>
+              <div class="recent-meta-row" style="margin-top: 6px;">
+                <span id="txt-fav-meta-train">Train NO. 12986</span>
+                <span id="txt-fav-meta-quota">Quota GN</span>
+                <span id="txt-fav-meta-class">Class CC</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+
+      <!-- ==============================================================
+           SCREEN 3: RESULTS (IMAGE 3 CLONE + ALTERNATE PATHS REDESIGN)
+           ============================================================== -->
+      <section id="screen-results" class="app-screen">
+        <div class="screen-header-gradient">
+          <div class="header-top-row">
+            <div class="header-left-group">
+              <button class="back-btn" id="back-from-results" aria-label="Back">‹</button>
+              <div class="header-title-box">
+                <div class="header-title" id="results-header-title">PUNE JN. TO SEALDAH</div>
+                <div class="header-subtitle" id="results-header-timestamp">5-NOV-2026 [14:57:36]</div>
+              </div>
+            </div>
+            <!-- Header Language Switch Pill -->
+            <div class="header-lang-switch">
+              <button type="button" class="lang-toggle-pill-btn active" data-lang="en">EN</button>
+              <span class="lang-divider">|</span>
+              <button type="button" class="lang-toggle-pill-btn" data-lang="hi">हिन्दी</button>
+            </div>
+          </div>
+        </div>
+
+
+        <!-- Smooth Continuum Slider (For Alternate Paths moment) -->
+        <div class="stage-slider-panel" id="results-stage-slider-panel">
+          <div class="slider-control-wrapper">
+            <input type="range" min="1" max="5" step="0.01" value="2" class="stage-range-slider" id="main-stage-slider" aria-label="Level of assistance slider">
+          </div>
+
+          <div class="slider-labels-row">
+            <button class="slider-end-label left-label" id="slider-label-first" data-target-val="1">
+              1: Voice
+            </button>
+            <button class="slider-end-label right-label" id="slider-label-last" data-target-val="5">
+              5: Explorer
+            </button>
+          </div>
+        </div>
+
+        <!-- Dynamic Results Content (Direct Trains List OR Alternate Paths) -->
+        <div id="results-content-area"></div>
+
+        <!-- Sticky Bottom Action Bar Matching Image 3 Reference -->
+        <div class="results-bottom-action-bar">
+          <div class="bottom-fare-box" id="bottom-fare-trigger">
+            <span id="bottom-bar-fare-text">₹ 2150</span>
+            <span style="font-size: 11px; opacity: 0.85;" id="lbl-fare-breakup">Fare Breakup ▲</span>
+          </div>
+          <button class="bottom-passenger-cta" id="bottom-bar-proceed-btn">
+            PASSENGERS DETAILS
+          </button>
+        </div>
+      </section>
+
+
+      <!-- ==============================================================
+           SCREEN 4: PASSENGER DETAILS (IMAGE 4 CLONE)
+           ============================================================== -->
+      <section id="screen-booking" class="app-screen">
+        <div class="screen-header-gradient">
+          <div class="header-top-row">
+            <div class="header-left-group">
+              <button class="back-btn" id="back-from-booking" aria-label="Back">‹</button>
+              <div class="header-title-box">
+                <div class="header-title" id="booking-header-title">PASSENGER DETAILS</div>
+                <div class="header-subtitle" id="booking-header-subtitle">PUNE To HWH | Mon, 04 Jan 2027</div>
+              </div>
+            </div>
+            <!-- Header Language Switch Pill -->
+            <div class="header-lang-switch">
+              <button type="button" class="lang-toggle-pill-btn active" data-lang="en">EN</button>
+              <span class="lang-divider">|</span>
+              <button type="button" class="lang-toggle-pill-btn" data-lang="hi">हिन्दी</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="booking-container-clone">
+          <!-- Unchanged Screen Badge -->
+          <div style="background: #f1f5f9; border: 1px solid #cbd5e1; color: #475569; padding: 6px 12px; border-radius: 6px; font-size: 11px; font-weight: 700; text-align: center;" id="lbl-unchanged-screen">
+            🔒 Unchanged screen — Identical for every user
+          </div>
+
+          <!-- Train Timing Header Card Matching Image 4 Reference -->
+          <div class="passenger-summary-header-card" id="booking-summary-content">
+            <div class="summary-train-title-row">
+              <span id="summary-train-name">AZAD HIND EXP (12129)</span>
+              <span>🤍</span>
+            </div>
+
+            <div class="train-schedule-timing-row">
+              <div>
+                <div class="time-large" id="summary-dep-time">18:35</div>
+                <div class="time-substation" id="summary-from-station">PUNE JN. (PUNE)</div>
+                <div class="time-substation" id="summary-dep-date">Mon, 04 Jan 2027</div>
+              </div>
+
+              <div class="duration-line-block">
+                <div class="duration-text-small" id="summary-duration">— 34h:50m —</div>
+              </div>
+
+              <div style="text-align: right;">
+                <div class="time-large" id="summary-arr-time">05:25</div>
+                <div class="time-substation" id="summary-to-station">HOWRAH (HWH)</div>
+                <div class="time-substation" id="summary-arr-date">Wed, 06 Jan 2027</div>
+              </div>
+            </div>
+
+            <div class="summary-class-pill-row" id="summary-class-pill">
+              AC 2 Tier (2A) | General
+            </div>
+          </div>
+
+          <!-- Boarding Station Row Matching Image 4 Reference -->
+          <div class="boarding-station-row">
+            <div>
+              <span style="color: #6b7280; font-size: 11px;" id="lbl-boarding-station-title">Boarding Station</span>
+              <div style="color: #111827; margin-top: 2px;" id="summary-boarding-station">PUNE JN. - PUNE</div>
+            </div>
+            <a href="#" style="color: #0284c7; text-decoration: none; font-size: 12px; font-weight: 700;" id="lbl-change-boarding">Change</a>
+          </div>
+
+          <!-- IRCTC Co-branded Card Benefits Matching Image 4 Reference -->
+          <div class="irctc-loyalty-card">
+            <div class="loyalty-title" id="lbl-loyalty-title">IRCTC Co-branded Card Benefits</div>
+            <div class="loyalty-desc" id="lbl-loyalty-desc">(Pay Less, Earn More: 1% PG Waiver + upto 10% Reward Points)</div>
+            <div class="loyalty-radios">
+              <label><input type="radio" name="loyalty"><span id="lbl-earn-points"> Earn Loyalty Points</span></label>
+              <label><input type="radio" name="loyalty"><span id="lbl-pay-points"> Pay with Loyalty Points</span></label>
+              <label><input type="radio" name="loyalty" checked><span id="lbl-skip-points"> Skip</span></label>
+            </div>
+          </div>
+
+          <!-- Select Passenger Section Matching Image 4 Reference -->
+          <div class="select-passenger-section">
+            <div class="select-passenger-header">
+              <span id="lbl-select-pass-title">Select Passenger</span>
+            </div>
+            <div class="passenger-actions-row">
+              <a href="#" style="color: #0284c7; text-decoration: none;" id="lbl-add-new">+ Add New</a>
+              <a href="#" style="color: #0284c7; text-decoration: none;" id="lbl-add-existing">+ Add Existing</a>
+            </div>
+            <div style="font-size: 10px; color: #6b7280; line-height: 1.4;" id="lbl-child-notice">
+              *Children under 5 years of age shall be carried free and no purchase of any ticket is required.
+            </div>
+          </div>
+
+          <!-- Simulated Payment Warning -->
+          <div style="background: #fff8e1; border: 1px solid #ffe082; color: #b78103; padding: 10px; border-radius: 8px; font-size: 11px; text-align: center; font-weight: 700;" id="lbl-payment-warning">
+            ⚠️ Payment not connected (Concept Prototype)
+          </div>
+
+          <button class="btn-proceed-dummy" id="btn-complete-booking" style="margin-bottom: 24px;">
+            Confirm Booking
+          </button>
+        </div>
+
+        <!-- SELECT EXISTING PASSENGER BOTTOM SHEET MODAL (Image 4 Clone) -->
+        <div class="existing-passenger-modal" id="existing-passenger-sheet">
+          <div class="modal-sheet-header">
+            <span id="lbl-modal-select-pass-title">SELECT EXISTING PASSENGER</span>
+            <span style="font-size: 16px; cursor: pointer;">🔄</span>
+          </div>
+
+          <div class="passenger-item-card">
+            <input type="checkbox" checked style="width: 18px; height: 18px; margin-top: 2px;">
+            <div>
+              <div class="passenger-name-bold">
+                <span>Riza Ghosal</span>
+                <span style="color: #16a34a; font-size: 14px;">✓</span>
+              </div>
+              <div class="passenger-details-micro">
+                29 years, Female<br>
+                NC, VEG<br>
+                NOCONC
+              </div>
+            </div>
+          </div>
+
+          <div class="modal-actions-dual-btn">
+            <button class="btn-modal-red" id="btn-modal-select-pass">
+              Select Passenger
+            </button>
+            <button class="btn-modal-red" id="btn-modal-skip-pass" style="background: #ef4444;">
+              Skip
+            </button>
+          </div>
+        </div>
+      </section>
+
+    </div>
+
+    <!-- Bottom Navigation Bar Matching Official IRCTC Reference -->
+    <nav class="bottom-nav-bar">
+      <button class="nav-tab-item active" onclick="window.navigateToScreen('screen-home')">
+        <span class="nav-icon">🏠</span>
+        <span class="nav-label" id="nav-lbl-home">Home</span>
+      </button>
+      <button class="nav-tab-item">
+        <span class="nav-icon">👤</span>
+        <span class="nav-label" id="nav-lbl-account">Account</span>
+      </button>
+      <button class="nav-tab-item">
+        <span class="nav-icon">🛍️</span>
+        <span class="nav-label" id="nav-lbl-shop">Shop</span>
+      </button>
+      <button class="nav-tab-item">
+        <span class="nav-icon">📑</span>
+        <span class="nav-label" id="nav-lbl-txns">Transactions</span>
+      </button>
+      <button class="nav-tab-item">
+        <span class="nav-icon" style="font-weight: 800; letter-spacing: 1px;">•••</span>
+        <span class="nav-label" id="nav-lbl-more">More</span>
+      </button>
+    </nav>
+  </main>
+
+
+  <!-- ======================================================================
+       INTERACTIVE STATION SELECTOR MODAL / BOTTOM SHEET
+       ====================================================================== -->
+  <div class="modal-overlay" id="station-picker-modal">
+    <div class="station-picker-sheet">
+      <div class="station-picker-handle"></div>
+      <div class="station-picker-header">
+        <div>
+          <div class="station-picker-title" id="station-picker-modal-title">Select Station</div>
+          <div style="font-size: 11px; color: #64748b; margin-top: 2px;">Tap any station or search below</div>
+        </div>
+        <button class="station-picker-close-btn" id="btn-close-station-picker" aria-label="Close">✕</button>
+      </div>
+
+      <div class="station-picker-search-box">
+        <input type="text" id="station-search-input" class="station-search-input" placeholder="🔍 Search station name or code (e.g. Pune, Howrah)..." autocomplete="off">
+      </div>
+
+      <div class="station-picker-popular-label">Popular Railway Stations</div>
+      <div class="station-picker-list" id="station-picker-list">
+        <!-- Rendered dynamically from SAMPLE_STATIONS with search filter -->
+      </div>
+    </div>
+  </div>
+
+
+  <!-- ======================================================================
+       OPENAI API KEY SETTINGS MODAL
+       ====================================================================== -->
+  <div class="modal-overlay" id="api-key-modal">
+    <div class="modal-box" style="position: relative;">
+      <button id="btn-close-api-modal" aria-label="Close" style="position: absolute; top: 16px; right: 16px; background: none; border: none; font-size: 20px; color: #94a3b8; cursor: pointer; line-height: 1; padding: 4px;">✕</button>
+
+      <div style="font-size: 18px; font-weight: 800; color: #0f172a; margin-bottom: 8px;">
+        🔑 OpenAI Route Intelligence
+      </div>
+
+      <div style="font-size: 13px; color: #64748b; line-height: 1.5; margin-bottom: 14px;">
+        Add or update your OpenAI API key for live route reasoning and custom wording via <strong>gpt-4o-mini</strong>.
+        <br><br>
+        Your key stays securely in your browser's private local storage.
+      </div>
+
+      <div id="api-key-status-text" style="font-size: 12px; margin-bottom: 10px;"></div>
+
+      <input type="password" id="openai-api-key-input" class="form-input" placeholder="sk-proj-..." style="margin-bottom: 16px; font-family: monospace;">
+
+      <div style="display: flex; justify-content: space-between; align-items: center; gap: 8px;">
+        <button class="btn-secondary" id="btn-clear-api-key" style="color: #ef4444;">
+          Clear Key
+        </button>
+        <div style="display: flex; gap: 8px;">
+          <button class="btn-secondary" id="btn-cancel-api-key">Cancel</button>
+          <button class="btn-primary" id="btn-save-api-key">Save & Connect</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+
+  <!-- External Leaflet JS for OpenStreetMap -->
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+
+  <!-- Application Entry Point -->
+  <script type="module" src="js/app.js"></script>
+
+  <!-- Global Bridge for Bottom Nav -->
+  <script>
+    import('./js/app.js').then(module => {
+      window.navigateToScreen = module.navigateTo;
+    });
+  </script>
+</body>
+</html>

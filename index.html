@@ -1,0 +1,505 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>Design–Redesign Prototype | Train Booking Generative UI</title>
+
+  <!-- External Leaflet CSS for OpenStreetMap (Student View) -->
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+
+  <!-- Design Tokens & Main Application Styles -->
+  <link rel="stylesheet" href="css/theme.css">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+  <!-- ======================================================================
+       PRESENTATION / DEMO CONTROLLER BAR
+       Allows instant live switching during critiques and classroom presentations
+       ====================================================================== -->
+  <header class="demo-controller-bar">
+    <div class="demo-title-group">
+      <span class="demo-badge">Design–Redesign</span>
+      <span class="demo-title">Generative UI Prototype</span>
+    </div>
+
+    <!-- Quick Scenario Presets -->
+    <div class="preset-chips-row">
+      <span style="font-size: 11px; font-weight: 700; color: #64748b;">Presets:</span>
+      <button class="preset-chip" id="preset-redesign-case" title="No direct train runs on Wednesday -> Triggers redesigned Alternate Paths!">
+        🔴 Varkala → Kolkata (Wed: No Direct)
+      </button>
+      <button class="preset-chip" id="preset-direct-case" title="Runs daily Azad Hind Exp -> Unchanged normal screen">
+        🟢 Pune → Sealdah (Direct Train)
+      </button>
+      <button class="preset-chip" id="preset-saturday-case" title="Direct train runs on Saturday">
+        ⚪ Varkala → Kolkata (Saturday Direct)
+      </button>
+    </div>
+
+    <!-- Persona & Engine Controls -->
+    <div class="demo-controls-group">
+      <button class="demo-pill-btn active" id="btn-demo-persona-student" title="Student view: maps, calendar strip, details">
+        🎓 Student View
+      </button>
+      <button class="demo-pill-btn" id="btn-demo-persona-older" title="Older user view: simple words, read aloud, big cards">
+        👤 Older User View
+      </button>
+      <button class="demo-pill-btn ai-btn" id="btn-toggle-ai-mode" title="Toggle between Gemini Generative UI and built-in rules">
+        <span id="ai-status-indicator">📋 Built-in Rule Engine</span>
+      </button>
+      <button class="demo-pill-btn" id="btn-open-ai-settings" title="Set free Gemini API Key">
+        🔑 Key
+      </button>
+      <button class="demo-pill-btn" id="btn-toggle-fullscreen" title="Toggle phone frame simulator">
+        📱 Frame
+      </button>
+    </div>
+  </header>
+
+
+  <!-- ======================================================================
+       MOBILE PHONE CONTAINER (Simulates smartphone screen)
+       ====================================================================== -->
+  <main class="app-container-wrapper">
+    <!-- Phone Notch / Dynamic Island -->
+    <div class="phone-notch">
+      <div class="phone-notch-cam"></div>
+    </div>
+
+    <!-- Scrollable Screen Viewport -->
+    <div class="app-viewport">
+
+      <!-- ==============================================================
+           SCREEN 1: HOME (Grid of Services)
+           Only "Train" is functional
+           ============================================================== -->
+      <section id="screen-home" class="app-screen active">
+        <div class="screen-header-gradient home-header">
+          <div class="home-logo-row">
+            <div style="display: flex; align-items: center; gap: 8px;">
+              <span style="font-size: 22px;">💬</span>
+              <span class="home-app-title">IRCTC RAIL CONNECT</span>
+            </div>
+            <a href="#" class="home-login-link">Login</a>
+          </div>
+        </div>
+
+        <div class="services-grid-container">
+          <div class="services-grid">
+            <!-- Train: Clickable -->
+            <button class="service-card primary-train" id="service-train-btn">
+              <span class="badge-clickable">Tap here</span>
+              <div class="service-icon-box">🚆</div>
+              <div class="service-title">Train</div>
+            </button>
+
+            <!-- Other inactive placeholder services from reference -->
+            <button class="service-card disabled" title="Prototype: Only Train is active">
+              <div class="service-icon-box">✈️</div>
+              <div class="service-title">Flights</div>
+            </button>
+
+            <button class="service-card disabled" title="Prototype: Only Train is active">
+              <div class="service-icon-box">🚌</div>
+              <div class="service-title">Bus</div>
+            </button>
+
+            <button class="service-card disabled" title="Prototype: Only Train is active">
+              <div class="service-icon-box">🏨</div>
+              <div class="service-title">Hotel</div>
+            </button>
+
+            <button class="service-card disabled">
+              <div class="service-icon-box">🏖️</div>
+              <div class="service-title">Tourism</div>
+            </button>
+
+            <button class="service-card disabled">
+              <div class="service-icon-box">▶️</div>
+              <div class="service-title">IRCTC on YouTube</div>
+            </button>
+
+            <button class="service-card disabled">
+              <div class="service-icon-box">🛏️</div>
+              <div class="service-title">Retiring Room</div>
+            </button>
+
+            <button class="service-card disabled">
+              <div class="service-icon-box">🍽️</div>
+              <div class="service-title">Order Food In Train</div>
+            </button>
+          </div>
+
+          <!-- Bills & Shop Section -->
+          <div class="section-label">BILLS & SHOP</div>
+          <div class="services-grid" style="grid-template-columns: repeat(4, 1fr);">
+            <button class="service-card disabled">
+              <div class="service-icon-box">📱</div>
+              <div class="service-title">Recharge & Bills</div>
+            </button>
+            <button class="service-card disabled">
+              <div class="service-icon-box">🛒</div>
+              <div class="service-title">Grocery</div>
+            </button>
+            <button class="service-card disabled">
+              <div class="service-icon-box">🍳</div>
+              <div class="service-title">Kitchen</div>
+            </button>
+            <button class="service-card disabled">
+              <div class="service-icon-box">👕</div>
+              <div class="service-title">Apparel</div>
+            </button>
+          </div>
+        </div>
+      </section>
+
+
+      <!-- ==============================================================
+           SCREEN 2: TRAIN SEARCH
+           From, To, Swap, Date chips, Checkboxes, Search Button
+           ============================================================== -->
+      <section id="screen-search" class="app-screen">
+        <div class="screen-header-gradient">
+          <div class="header-top-row">
+            <div class="header-left-group">
+              <button class="back-btn" id="back-from-search" aria-label="Back">‹</button>
+              <div>
+                <div class="header-title">TRAIN SEARCH</div>
+                <div class="header-timestamp current-timestamp-span">2-NOV-2026 [14:54:55]</div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="search-form-card">
+          <!-- Station Selection Row with Swap Button -->
+          <div class="station-inputs-row">
+            <div class="station-input-block">
+              <label>From</label>
+              <select id="search-from-station" class="station-select"></select>
+            </div>
+
+            <button class="station-swap-btn" id="btn-swap-stations" title="Swap From and To stations">
+              ⇄
+            </button>
+
+            <div class="station-input-block" style="text-align: right;">
+              <label>To</label>
+              <select id="search-to-station" class="station-select" style="text-align-last: right;"></select>
+            </div>
+          </div>
+
+          <!-- Class and Quota Filters -->
+          <div class="filter-row">
+            <div class="filter-col">
+              <label>Class</label>
+              <select id="search-class" class="filter-select">
+                <option value="ALL">All Classes</option>
+                <option value="SL">Sleeper (SL)</option>
+                <option value="3A">AC 3 Tier (3A)</option>
+                <option value="2A">AC 2 Tier (2A)</option>
+              </select>
+            </div>
+
+            <div class="filter-col">
+              <label>Quota</label>
+              <select id="search-quota" class="filter-select">
+                <option value="GENERAL">GENERAL</option>
+                <option value="LADIES">LADIES</option>
+                <option value="TATKAL">TATKAL</option>
+              </select>
+            </div>
+          </div>
+
+          <!-- Departure Date Selector -->
+          <div style="margin-bottom: 8px;">
+            <label style="font-size: 11px; color: var(--color-text-muted); font-weight: 600;">Departure Date</label>
+            <div style="font-size: 14px; font-weight: 700; color: #e53935; margin: 4px 0 8px 0;" id="search-date-display">
+              Wed, 4 Nov 2026
+            </div>
+          </div>
+
+          <!-- Horizontal 7-Day Quick Chips -->
+          <div class="date-chips-container" id="date-chips-row"></div>
+
+          <!-- Search Checkboxes -->
+          <div class="checkbox-group">
+            <label class="checkbox-label">
+              <input type="checkbox" id="check-flexible" checked>
+              <span>Flexible with Date</span>
+            </label>
+            <label class="checkbox-label">
+              <input type="checkbox" id="check-connecting" checked>
+              <span>Connecting Journey Booking</span>
+            </label>
+          </div>
+
+          <!-- Concession Dropdown Placeholder -->
+          <div style="font-size: 12px; color: #666; margin-bottom: 16px; border-top: 1px solid #f0f0f0; padding-top: 8px;">
+            Concession | <strong>None ▾</strong>
+          </div>
+
+          <!-- Prominent Search Button -->
+          <button class="btn-search-trains" id="btn-execute-search">
+            SEARCH TRAINS
+          </button>
+        </div>
+
+        <!-- Recent Searches & Favorites Section -->
+        <div class="history-section">
+          <div class="section-label">Recent Searches</div>
+          <div class="history-card" onclick="document.getElementById('preset-redesign-case').click()">
+            <div>
+              <div class="history-route">VAK → HWH (Kolkata)</div>
+              <div class="history-date">04 Nov 2026 • Wednesday</div>
+            </div>
+            <span style="font-size: 11px; color: #e53935; font-weight: 700;">No Direct Train ›</span>
+          </div>
+
+          <div class="history-card" onclick="document.getElementById('preset-direct-case').click()">
+            <div>
+              <div class="history-route">PUNE → SDAH (Sealdah)</div>
+              <div class="history-date">20 Dec 2026 • All Classes</div>
+            </div>
+            <span style="font-size: 11px; color: #2e7d32; font-weight: 700;">Direct Train ›</span>
+          </div>
+        </div>
+      </section>
+
+
+      <!-- ==============================================================
+           SCREEN 3: RESULTS (Direct Trains OR Redesigned Alternate Paths)
+           ============================================================== -->
+      <section id="screen-results" class="app-screen">
+        <div class="screen-header-gradient">
+          <div class="header-top-row">
+            <div class="header-left-group">
+              <button class="back-btn" id="back-from-results" aria-label="Back">‹</button>
+              <div>
+                <div class="header-title" id="results-header-title">VARKALA TO KOLKATA</div>
+                <div class="header-timestamp current-timestamp-span">2-NOV-2026 [14:55:00]</div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Sub-header bar -->
+        <div class="results-sub-bar">
+          <span id="results-count-text">Trains (0)</span>
+          <div style="display: flex; gap: 8px; color: #555;">
+            <span>General</span>
+            <span>|</span>
+            <span>Sort By ▾</span>
+          </div>
+        </div>
+
+        <!-- Dynamic Content Area: Filled by app.js -->
+        <div id="results-content-area"></div>
+      </section>
+
+
+      <!-- ==============================================================
+           SCREEN 4: BOOKING (UNCHANGED SCREEN)
+           Identical for every user
+           ============================================================== -->
+      <section id="screen-booking" class="app-screen">
+        <div class="screen-header-gradient">
+          <div class="header-top-row">
+            <div class="header-left-group">
+              <button class="back-btn" id="back-from-booking" aria-label="Back">‹</button>
+              <div>
+                <div class="header-title">PASSENGER DETAILS</div>
+                <div class="header-timestamp">Step 4 of 4</div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="booking-container">
+          <!-- Mandatory Redesign Anchor: Unchanged Screen Notice -->
+          <div class="booking-static-banner">
+            🔒 Unchanged screen — Identical for every user
+          </div>
+
+          <!-- Journey Summary Card -->
+          <div class="booking-summary-card" id="booking-summary-content">
+            <!-- Populated dynamically by app.js -->
+          </div>
+
+          <!-- Passenger Details Form -->
+          <div class="passenger-form-card">
+            <div class="form-title">Passenger Information</div>
+            <div class="form-group">
+              <label>Full Name</label>
+              <input type="text" class="form-input" value="Aarav Sharma" placeholder="Passenger Name">
+            </div>
+            <div class="form-row-2col">
+              <div class="form-group">
+                <label>Age</label>
+                <input type="number" class="form-input" value="23" placeholder="Age">
+              </div>
+              <div class="form-group">
+                <label>Gender</label>
+                <select class="form-input">
+                  <option>Male</option>
+                  <option>Female</option>
+                  <option>Other</option>
+                </select>
+              </div>
+            </div>
+            <div class="form-group">
+              <label>Berth Preference</label>
+              <select class="form-input">
+                <option>No Preference</option>
+                <option>Lower Berth</option>
+                <option>Middle Berth</option>
+                <option>Upper Berth</option>
+                <option>Side Lower</option>
+              </select>
+            </div>
+          </div>
+
+          <!-- Fare Breakdown Card -->
+          <div class="fare-breakdown-card">
+            <div class="form-title">Fare Details</div>
+            <div class="fare-row">
+              <span>Ticket Base Fare</span>
+              <span id="booking-base-fare">₹845</span>
+            </div>
+            <div class="fare-row">
+              <span>Reservation Fee</span>
+              <span>₹40</span>
+            </div>
+            <div class="fare-row">
+              <span>Superfast Charge</span>
+              <span>₹45</span>
+            </div>
+            <div class="fare-row total-row">
+              <span>Total Payable</span>
+              <span id="booking-total-fare">₹930</span>
+            </div>
+          </div>
+
+          <!-- Required Prototype Notice -->
+          <div class="payment-notice-banner">
+            ⚠️ Payment not connected (Concept Prototype)
+          </div>
+
+          <!-- Booking CTA -->
+          <button class="btn-proceed-dummy" id="btn-complete-booking">
+            Confirm Booking
+          </button>
+        </div>
+      </section>
+
+    </div>
+
+    <!-- Bottom Navigation Bar (Visible across all screens) -->
+    <nav class="bottom-nav-bar">
+      <button class="nav-tab-item active" onclick="window.navigateToScreen('screen-home')">
+        <span class="nav-icon">🏠</span>
+        <span>Home</span>
+      </button>
+      <button class="nav-tab-item">
+        <span class="nav-icon">👤</span>
+        <span>Account</span>
+      </button>
+      <button class="nav-tab-item">
+        <span class="nav-icon">🛍️</span>
+        <span>Shop</span>
+      </button>
+      <button class="nav-tab-item">
+        <span class="nav-icon">📑</span>
+        <span>Transactions</span>
+      </button>
+      <button class="nav-tab-item">
+        <span class="nav-icon">⋯</span>
+        <span>More</span>
+      </button>
+    </nav>
+  </main>
+
+
+  <!-- ======================================================================
+       ONBOARDING MODAL: "How comfortable are you with apps?"
+       ====================================================================== -->
+  <div class="modal-overlay" id="onboarding-modal">
+    <div class="modal-box">
+      <div class="modal-title">Welcome to the Prototype</div>
+      <div class="modal-desc">
+        This prototype explores <strong>Generative UI</strong>: how the interface reshapes itself when no direct train is found.
+        <br><br>
+        <strong>How comfortable are you with apps?</strong>
+      </div>
+
+      <div style="display: flex; flex-direction: column; gap: 12px; margin-top: 14px;">
+        <button class="btn-primary" id="btn-onboard-older" style="padding: 16px; font-size: 15px; text-align: left; background: #e53935;">
+          <strong>👤 I want simple words & clear choices</strong>
+          <div style="font-size: 12px; font-weight: normal; opacity: 0.9; margin-top: 4px;">
+            Large text, audio read-aloud, and up to two clear solutions.
+          </div>
+        </button>
+
+        <button class="btn-secondary" id="btn-onboard-student" style="padding: 16px; font-size: 15px; text-align: left;">
+          <strong>🎓 I like details, maps & comparisons</strong>
+          <div style="font-size: 12px; font-weight: normal; color: #666; margin-top: 4px;">
+            Interactive map with road distance, 30-day calendar, sorting and filters.
+          </div>
+        </button>
+      </div>
+
+      <div style="font-size: 11px; color: #888; text-align: center; margin-top: 16px;">
+        (You can switch between these anytime using the demo bar at the top)
+      </div>
+    </div>
+  </div>
+
+
+  <!-- ======================================================================
+       GEMINI API KEY SETTINGS MODAL
+       ====================================================================== -->
+  <div class="modal-overlay" id="ai-settings-modal">
+    <div class="modal-box">
+      <div class="modal-title">✨ Gemini Generative UI Setup</div>
+      <div class="modal-desc">
+        The app works <strong>100% with no API key</strong> using the built-in rule layouts!
+        <br><br>
+        To enable the real Gemini AI layer to dynamically craft personalized wording and layout:
+        <ol style="margin: 10px 0 10px 20px; font-size: 12px; line-height: 1.6;">
+          <li>Visit <a href="https://aistudio.google.com/app/apikey" target="_blank" style="color: #ff5722; font-weight: 700;">Google AI Studio</a>.</li>
+          <li>Click <strong>Create API Key</strong> (100% Free).</li>
+          <li>Paste the key below:</li>
+        </ol>
+      </div>
+
+      <input type="text" id="gemini-api-key-input" class="form-input" placeholder="AIzaSy..." style="margin-bottom: 12px;">
+
+      <div class="modal-btn-row">
+        <button class="btn-secondary" id="btn-close-ai-settings">Cancel</button>
+        <button class="btn-primary" id="btn-save-api-key">Save Key</button>
+      </div>
+    </div>
+  </div>
+
+
+  <!-- Leaflet JS for OpenStreetMap -->
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+
+  <!-- ES6 Modules for Application -->
+  <script type="module" src="js/data.js"></script>
+  <script type="module" src="js/alternate-paths.js"></script>
+  <script type="module" src="js/speech.js"></script>
+  <script type="module" src="js/map.js"></script>
+  <script type="module" src="js/ai-gemini.js"></script>
+  <script type="module" src="js/app.js"></script>
+
+  <!-- Global router bridge for inline bottom nav clicks -->
+  <script>
+    import('./js/app.js').then(module => {
+      window.navigateToScreen = module.navigateTo;
+    });
+  </script>
+</body>
+</html>
