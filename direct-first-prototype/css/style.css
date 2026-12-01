@@ -1912,3 +1912,154 @@ body {
 .halts-stops-pills span.stop-arrow {
   color: #cbd5e1;
 }
+
+/* ==========================================================================
+   BILINGUAL (HINDI & ENGLISH) LANGUAGE SWITCHER STYLES
+   ========================================================================== */
+
+/* Header Language Switch Pill */
+.header-lang-switch {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  background: rgba(0, 0, 0, 0.22);
+  border: 1px solid rgba(255, 255, 255, 0.35);
+  border-radius: 9999px;
+  padding: 2px 5px;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+}
+
+.lang-toggle-pill-btn {
+  background: transparent;
+  border: none;
+  color: rgba(255, 255, 255, 0.9);
+  font-size: 11px;
+  font-weight: 700;
+  padding: 3px 7px;
+  border-radius: 9999px;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  line-height: 1;
+}
+
+.lang-toggle-pill-btn.active {
+  background: #ffffff;
+  color: #c2410c;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.2);
+}
+
+.lang-divider {
+  color: rgba(255, 255, 255, 0.5);
+  font-size: 10px;
+}
+
+/* Home Screen Language Selector Card */
+.home-language-section {
+  padding: 12px 14px 4px 14px;
+}
+
+.language-section-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 8px;
+}
+
+.lang-section-title {
+  font-size: 12.5px;
+  font-weight: 800;
+  color: #1e293b;
+  letter-spacing: -0.2px;
+}
+
+.lang-section-badge {
+  font-size: 9.5px;
+  font-weight: 800;
+  background: #ffedd5;
+  color: #c2410c;
+  padding: 2px 7px;
+  border-radius: 6px;
+  text-transform: uppercase;
+}
+
+.language-cards-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+
+.lang-choice-card {
+  background: #ffffff;
+  border: 1.5px solid #e2e8f0;
+  border-radius: 14px;
+  padding: 10px 12px;
+  text-align: left;
+  cursor: pointer;
+  transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+  display: flex;
+  flex-direction: column;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.04);
+}
+
+.lang-choice-card:hover {
+  border-color: #cbd5e1;
+}
+
+.lang-choice-card.active {
+  background: #fff7ed;
+  border-color: #f97316;
+  box-shadow: 0 3px 8px rgba(249, 115, 22, 0.15);
+}
+
+.lang-choice-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 4px;
+}
+
+.lang-flag-icon {
+  font-size: 20px;
+  line-height: 1;
+}
+
+.lang-radio-indicator {
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  border: 1.5px solid #cbd5e1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+}
+
+.lang-choice-card.active .lang-radio-indicator {
+  border-color: #f97316;
+  background: #f97316;
+}
+
+.lang-choice-card.active .lang-radio-indicator::after {
+  content: '';
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: #ffffff;
+}
+
+.lang-choice-title {
+  font-size: 13.5px;
+  font-weight: 800;
+  color: #0f172a;
+  margin-bottom: 2px;
+}
+
+.lang-choice-card.active .lang-choice-title {
+  color: #c2410c;
+}
+
+.lang-choice-sub {
+  font-size: 10px;
+  color: #64748b;
+  line-height: 1.3;
+}

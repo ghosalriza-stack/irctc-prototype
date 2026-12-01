@@ -1,13 +1,13 @@
 /**
- * SPEECH READ-ALOUD HELPER
+ * SPEECH READ-ALOUD HELPER (BILINGUAL HINDI & ENGLISH)
  * Uses the browser's built-in Web Speech API (speechSynthesis).
- * Zero external dependencies.
+ * Dynamically picks natural Hindi or English voice based on active language.
  */
 
 let currentUtterance = null;
 let isSpeaking = false;
 
-export function speakText(text, onStart, onEnd) {
+export function speakText(text, lang = 'en', onStart, onEnd) {
   if (!('speechSynthesis' in window)) {
     alert('Speech synthesis is not supported in this browser.');
     return;
@@ -26,14 +26,20 @@ export function speakText(text, onStart, onEnd) {
   const utterance = new SpeechSynthesisUtterance(text);
   currentUtterance = utterance;
 
+  // Set appropriate language tag
+  utterance.lang = lang === 'hi' ? 'hi-IN' : 'en-IN';
+
   // Gentle, calm rate suited for older or less-confident users
-  utterance.rate = 0.9;
+  utterance.rate = lang === 'hi' ? 0.85 : 0.9;
   utterance.pitch = 1.0;
 
   const voices = window.speechSynthesis.getVoices();
-  const naturalVoice = voices.find(v => v.lang.startsWith('en') && (v.name.includes('Natural') || v.name.includes('Google') || v.name.includes('Samantha')));
-  if (naturalVoice) {
-    utterance.voice = naturalVoice;
+  if (lang === 'hi') {
+    const hindiVoice = voices.find(v => v.lang.startsWith('hi') || v.name.includes('Hindi') || v.name.includes('Lekha'));
+    if (hindiVoice) utterance.voice = hindiVoice;
+  } else {
+    const englishVoice = voices.find(v => (v.lang.startsWith('en') || v.lang.includes('IN')) && (v.name.includes('Natural') || v.name.includes('Google') || v.name.includes('Samantha') || v.name.includes('Rishi')));
+    if (englishVoice) utterance.voice = englishVoice;
   }
 
   utterance.onstart = () => {

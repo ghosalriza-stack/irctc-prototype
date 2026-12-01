@@ -17,6 +17,14 @@ import {
 import { renderHorizontalDateStrip, openCalendarDropdownModal } from './calendar.js';
 import { speakText, stopSpeaking, isCurrentlySpeaking } from './speech.js';
 import { renderStudentMap } from './map.js';
+import {
+  t,
+  getLanguage,
+  setLanguage,
+  getStationDisplayName,
+  getDayNameDisplay,
+  getMonthNameDisplay
+} from './i18n.js';
 
 // --- Global State ---
 let currentScreen = 'screen-home';
@@ -39,9 +47,9 @@ function initSearchDate() {
 }
 
 function formatDateDisplay(d) {
-  const days = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
-  const months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
-  return `${days[d.getDay()]}, ${d.getDate()} ${months[d.getMonth()]} ${d.getFullYear()}`;
+  const dayName = getDayNameDisplay(d);
+  const monthName = getMonthNameDisplay(d.getMonth());
+  return `${dayName}, ${d.getDate()} ${monthName} ${d.getFullYear()}`;
 }
 
 // --- Screen Navigation ---
@@ -120,14 +128,23 @@ function updateSliderVisuals(val) {
 }
 
 function getProblemTextForVal(val, fromName, dayName) {
+  const isHi = getLanguage() === 'hi';
   if (val <= 2.8) {
-    return `There is no direct train from ${fromName} on ${dayName}. Here is the next direct train, plus more ways to travel today:`;
+    return isHi
+      ? `${dayName} को ${fromName} से कोई सीधी ट्रेन नहीं है। पहले अगली सीधी ट्रेन देखें, और आज के अन्य विकल्प नीचे हैं:`
+      : `There is no direct train from ${fromName} on ${dayName}. Next direct train is first, with more travel options below:`;
   } else if (val <= 3.8) {
-    return `No direct trains from ${fromName} on ${dayName}. Next direct train first, followed by today's alternatives:`;
+    return isHi
+      ? `${dayName} को ${fromName} से कोई सीधी ट्रेन नहीं है। पहले अगली सीधी ट्रेन + आज के वैकल्पिक मार्ग:`
+      : `No direct trains from ${fromName} on ${dayName}. Next direct train first, followed by today's alternatives:`;
   } else if (val < 4.5) {
-    return `0 Direct trains for ${fromName} on ${dayName}. Compare next direct train vs. today's routes & map:`;
+    return isHi
+      ? `${fromName} के लिए 0 सीधी ट्रेनें। अगली सीधी ट्रेन बनाम आज के मार्ग और नक्शा तुलना:`
+      : `0 Direct trains for ${fromName} on ${dayName}. Compare next direct train vs. today's routes & map:`;
   } else {
-    return `Explorer Mode: Next direct train + live seats & halts for today's alternatives:`;
+    return isHi
+      ? `एक्सप्लोरर मोड: अगली सीधी ट्रेन + आज के विकल्पों की लाइव सीटें व ठहराव:`
+      : `Explorer Mode: Next direct train + live seats & halts for today's alternatives:`;
   }
 }
 
@@ -147,15 +164,13 @@ function applyContinuousMorph(val) {
   if (!lastRouteResult) return;
   updateResultsHeaderSticky();
 
-  const { fromStation, dayName } = {
-    fromStation: selectedFromStation,
-    dayName: formatDateDisplay(selectedDate).split(',')[0]
-  };
+  const fromDispName = getStationDisplayName(selectedFromStation);
+  const dayNameDisp = getDayNameDisplay(selectedDate);
 
   // 1. Problem text
   const problemEl = document.getElementById('morph-problem-text');
-  if (problemEl && fromStation) {
-    problemEl.textContent = getProblemTextForVal(val, fromStation.name, dayName);
+  if (problemEl && selectedFromStation) {
+    problemEl.textContent = getProblemTextForVal(val, fromDispName, dayNameDisp);
   }
 
   // 2. Speech button
@@ -510,89 +525,222 @@ function getDynamicClassMatrix(choice, choiceNum) {
   }
 }
 
+// --- Bilingual Formatting Helpers ---
+function formatChoiceDayDate(str, isHi) {
+  if (!str) return isHi ? 'गुरुवार, 5 नवंबर 2026' : 'Thursday, 5 Nov 2026';
+  if (!isHi) return str;
+  return str
+    .replace('Sunday', 'रविवार')
+    .replace('Monday', 'सोमवार')
+    .replace('Tuesday', 'मंगलवार')
+    .replace('Wednesday', 'बुधवार')
+    .replace('Thursday', 'गुरुवार')
+    .replace('Friday', 'शुक्रवार')
+    .replace('Saturday', 'शनिवार')
+    .replace('Jan', 'जनवरी')
+    .replace('Feb', 'फरवरी')
+    .replace('Mar', 'मार्च')
+    .replace('Apr', 'अप्रैल')
+    .replace('May', 'मई')
+    .replace('Jun', 'जून')
+    .replace('Jul', 'जुलाई')
+    .replace('Aug', 'अगस्त')
+    .replace('Sep', 'सितंबर')
+    .replace('Oct', 'अक्टूबर')
+    .replace('Nov', 'नवंबर')
+    .replace('Dec', 'दिसंबर');
+}
+
+function formatChoiceDayOnly(str, isHi) {
+  if (!str) return isHi ? 'गुरुवार' : 'Thursday';
+  const firstWord = str.split(',')[0].trim();
+  if (!isHi) return firstWord;
+  const dayMap = {
+    Sunday: 'रविवार',
+    Monday: 'सोमवार',
+    Tuesday: 'मंगलवार',
+    Wednesday: 'बुधवार',
+    Thursday: 'गुरुवार',
+    Friday: 'शुक्रवार',
+    Saturday: 'शनिवार'
+  };
+  return dayMap[firstWord] || 'गुरुवार';
+}
+
+function formatRoadTime(timeStr, isHi) {
+  if (!timeStr) return isHi ? '3 घंटे 17 मिनट' : '3h 17m';
+  if (!isHi) return timeStr;
+  return timeStr
+    .replace(/\s*away/gi, '')
+    .replace(/(\d+)\s*h\s*(\d+)\s*m/i, '$1 घंटे $2 मिनट')
+    .replace(/(\d+)\s*h/i, '$1 घंटे')
+    .replace(/(\d+)\s*m/i, '$1 मिनट')
+    .replace(/(\d+)\s*min/i, '$1 मिनट')
+    .trim();
+}
+
+function formatRouteVia(viaStr, isHi) {
+  if (!viaStr) return isHi ? 'एक्सप्रेसवे द्वारा' : 'via Expressway';
+  if (!isHi) return `via ${viaStr}`;
+  if (viaStr.includes('Mumbai–Pune') || viaStr.includes('Mumbai-Pune')) return 'मुंबई–पुणे एक्सप्रेसवे द्वारा';
+  if (viaStr.includes('NH 66') || viaStr.includes('NH-66')) return 'एनएच 66 हाईवे द्वारा';
+  return `${viaStr} द्वारा`;
+}
+
+function formatHubName(hubName, isHi) {
+  if (!hubName) return isHi ? 'नागपुर जंक्शन' : 'Nagpur Junction';
+  if (!isHi) return hubName;
+  if (hubName.includes('Nagpur')) return 'नागपुर जंक्शन';
+  if (hubName.includes('Bengaluru')) return 'केएसआर बेंगलुरु सिटी';
+  if (hubName.includes('Kollam')) return 'कोल्लम जंक्शन';
+  if (hubName.includes('Ernakulam')) return 'एर्नाकुलम जंक्शन';
+  return hubName;
+}
+
+function formatLayover(layoverStr, isHi) {
+  if (!layoverStr) return isHi ? '2 घंटे 15 मिनट का लेओवर' : '2h 15m comfortable layover';
+  if (!isHi) return layoverStr;
+  return layoverStr
+    .replace(/(\d+)\s*h\s*(\d+)\s*m/i, '$1 घंटे $2 मिनट')
+    .replace(/(\d+)\s*h/i, '$1 घंटे')
+    .replace(/(\d+)\s*m/i, '$1 मिनट')
+    .replace('comfortable layover', 'का सुविधाजनक लेओवर')
+    .replace('layover', 'लेओवर');
+}
+
+function formatDuration(durStr, isHi) {
+  if (!durStr) return isHi ? '29 घंटे' : '29h 00m';
+  if (!isHi) return durStr;
+  return durStr
+    .replace(/(\d+)\s*h\s*00\s*m/i, '$1 घंटे')
+    .replace(/(\d+)\s*h\s*(\d+)\s*m/i, '$1 घंटे $2 मिनट')
+    .replace(/(\d+)\s*h/i, '$1 घंटे')
+    .replace(/(\d+)\s*m/i, '$1 मिनट');
+}
+
+function formatTrainName(nameStr, isHi) {
+  if (!nameStr) return isHi ? 'एक्सप्रेस ट्रेन' : 'Express Train';
+  if (!isHi) return nameStr;
+  if (nameStr.includes('CSMT CONNECT')) return 'सीएसएमटी कनेक्ट एक्सप्रेस';
+  if (nameStr.includes('HOWRAH DURONTO')) return 'पुणे हावड़ा दुरंतो एक्सप्रेस';
+  if (nameStr.includes('GURUDEV SF')) return 'गुरुदेव सुपरफास्ट एक्सप्रेस';
+  if (nameStr.includes('SHALIMAR')) return 'शालीमार कनेक्ट एक्सप्रेस';
+  if (nameStr.includes('NETRAVATI')) return 'नेत्रावती एक्सप्रेस';
+  if (nameStr.includes('AZAD HIND')) return 'आज़ाद हिंद एक्सप्रेस';
+  return nameStr;
+}
+
 function getDynamicTimetableHalts(choiceNum, fromSt, toSt, choice) {
   if (!choice || !fromSt || !toSt) return { title: 'Halts', time: '', stops: [] };
+  const isHi = getLanguage() === 'hi';
+  const fromName = getStationDisplayName(fromSt);
+  const toName = getStationDisplayName(toSt);
+
   if (choiceNum === 1) {
-    const nearbyName = choice.stationName || 'Nearby Station';
+    const targetNearbyCode = getLogicalNearbyStationCode(fromSt.code);
+    const nearbyStation = getStationByCode(targetNearbyCode);
+    const nearbyName = getStationDisplayName(nearbyStation);
+
     if (fromSt.code === 'PUNE') {
       return {
-        title: '⏱️ Intermediate Express Halts',
-        time: '3h 17m',
-        stops: ['Pune (17:15)', 'Lonavala (18:10)', 'Kalyan (19:48)', `${nearbyName} (21:30)`]
+        title: isHi ? '⏱️ मध्यवर्ती एक्सप्रेस ठहराव' : '⏱️ Intermediate Express Halts',
+        time: isHi ? '3 घंटे 17 मिनट' : '3h 17m',
+        stops: isHi
+          ? ['पुणे (17:15)', 'लोनावाला (18:10)', 'कल्याण (19:48)', `${nearbyName} (21:30)`]
+          : ['Pune (17:15)', 'Lonavala (18:10)', 'Kalyan (19:48)', `${nearbyName} (21:30)`]
       };
     } else if (fromSt.code === 'CLT') {
       return {
-        title: '⏱️ Intermediate Highway / Rail Route',
-        time: '4h 10m',
-        stops: ['Kozhikode (16:30)', 'Tirur (17:15)', 'Shoranur (18:10)', 'Thrissur (19:05)', `${nearbyName} (21:40)`]
+        title: isHi ? '⏱️ मध्यवर्ती हाईवे / रेल मार्ग' : '⏱️ Intermediate Highway / Rail Route',
+        time: isHi ? '4 घंटे 10 मिनट' : '4h 10m',
+        stops: isHi
+          ? ['कोझिकोड (16:30)', 'तिरूर (17:15)', 'शोरनूर (18:10)', 'त्रिशूर (19:05)', `${nearbyName} (21:40)`]
+          : ['Kozhikode (16:30)', 'Tirur (17:15)', 'Shoranur (18:10)', 'Thrissur (19:05)', `${nearbyName} (21:40)`]
       };
     } else if (fromSt.code === 'VAK') {
       return {
-        title: '⏱️ Coastal Rail Link',
-        time: '50 min',
-        stops: ['Varkala (17:30)', 'Paravur (17:42)', `${nearbyName} (18:20)`]
+        title: isHi ? '⏱️ तटीय रेल संपर्क' : '⏱️ Coastal Rail Link',
+        time: isHi ? '50 मिनट' : '50 min',
+        stops: isHi
+          ? ['वर्कला (17:30)', 'परावूर (17:42)', `${nearbyName} (18:20)`]
+          : ['Varkala (17:30)', 'Paravur (17:42)', `${nearbyName} (18:20)`]
       };
     } else {
       return {
-        title: '⏱️ Intermediate Route Halts',
-        time: choice.roadTravelFormatted || '1h 30m',
-        stops: [`${fromSt.name} (Dep)`, 'Intermediate Junction', `${nearbyName} (Arr)`]
+        title: isHi ? '⏱️ मध्यवर्ती मार्ग ठहराव' : '⏱️ Intermediate Route Halts',
+        time: isHi ? '1 घंटा 30 मिनट' : (choice.roadTravelFormatted || '1h 30m'),
+        stops: [`${fromName} (Dep)`, 'Intermediate Junction', `${nearbyName} (Arr)`]
       };
     }
   } else if (choiceNum === 2) {
-    const trainName = choice.trainName || 'Direct Express';
+    const rawTrain = choice.trainName || 'Direct Express';
+    const trainName = isHi ? formatTrainName(rawTrain, true) : rawTrain;
     if (fromSt.code === 'PUNE') {
       return {
-        title: `⏱️ ${trainName} Timetable Halts`,
-        time: choice.duration || '29h 00m',
-        stops: ['Pune (15:15)', 'Daund (16:25)', 'Manmad (19:35)', 'Bhusaval (22:15)', 'Nagpur (04:15)', 'Bilaspur (09:40)', `${toSt.name} (20:40)`]
+        title: isHi ? `⏱️ ${trainName} समय सारणी व ठहराव` : `⏱️ ${trainName} Timetable Halts`,
+        time: isHi ? '29 घंटे' : (choice.duration || '29h 00m'),
+        stops: isHi
+          ? ['पुणे (15:15)', 'दौंड (16:25)', 'मनमाड (19:35)', 'भुसावल (22:15)', 'नागपुर (04:15)', 'बिलासपुर (09:40)', `${toName} (20:40)`]
+          : ['Pune (15:15)', 'Daund (16:25)', 'Manmad (19:35)', 'Bhusaval (22:15)', 'Nagpur (04:15)', 'Bilaspur (09:40)', `${toSt.name} (20:40)`]
       };
     } else if (fromSt.code === 'CLT') {
       return {
-        title: `⏱️ ${trainName} Timetable Halts`,
-        time: choice.duration || '55h 40m',
-        stops: ['Kozhikode (06:05)', 'Shoranur (07:35)', 'Palakkad (08:40)', 'Coimbatore (10:15)', 'Vijayawada (23:40)', 'Bhubaneswar (12:20)', `${toSt.name} (17:45)`]
+        title: isHi ? `⏱️ ${trainName} समय सारणी व ठहराव` : `⏱️ ${trainName} Timetable Halts`,
+        time: isHi ? '55 घंटे 40 मिनट' : (choice.duration || '55h 40m'),
+        stops: isHi
+          ? ['कोझिकोड (06:05)', 'शोरनूर (07:35)', 'पालक्कड़ (08:40)', 'कोयंबटूर (10:15)', 'विजयवाड़ा (23:40)', 'भुवनेश्वर (12:20)', `${toName} (17:45)`]
+          : ['Kozhikode (06:05)', 'Shoranur (07:35)', 'Palakkad (08:40)', 'Coimbatore (10:15)', 'Vijayawada (23:40)', 'Bhubaneswar (12:20)', `${toSt.name} (17:45)`]
       };
     } else if (fromSt.code === 'VAK') {
       return {
-        title: `⏱️ ${trainName} Timetable Halts`,
-        time: choice.duration || '48h 00m',
-        stops: ['Varkala (04:30)', 'Kollam (05:10)', 'Kottayam (06:45)', 'Vijayawada (01:20)', 'Bhubaneswar (15:30)', `${toSt.name} (20:10)`]
+        title: isHi ? `⏱️ ${trainName} समय सारणी व ठहराव` : `⏱️ ${trainName} Timetable Halts`,
+        time: isHi ? '48 घंटे' : (choice.duration || '48h 00m'),
+        stops: isHi
+          ? ['वर्कला (04:30)', 'कोल्लम (05:10)', 'कोट्टायम (06:45)', 'विजयवाड़ा (01:20)', 'भुवनेश्वर (15:30)', `${toName} (20:10)`]
+          : ['Varkala (04:30)', 'Kollam (05:10)', 'Kottayam (06:45)', 'Vijayawada (01:20)', 'Bhubaneswar (15:30)', `${toSt.name} (20:10)`]
       };
     } else {
       return {
-        title: `⏱️ ${trainName} Timetable Halts`,
-        time: choice.duration || '30h 00m',
-        stops: [`${fromSt.name} (Dep)`, 'Major Junction 1', 'Major Junction 2', `${toSt.name} (Arr)`]
+        title: isHi ? `⏱️ ${trainName} समय सारणी व ठहराव` : `⏱️ ${trainName} Timetable Halts`,
+        time: isHi ? '30 घंटे' : (choice.duration || '30h 00m'),
+        stops: [`${fromName} (Dep)`, 'Major Junction 1', 'Major Junction 2', `${toName} (Arr)`]
       };
     }
   } else {
-    const hub = choice.hubName || (fromSt.code === 'PUNE' ? 'Nagpur Junction' : 'KSR Bengaluru City');
-    const layover = choice.layoverDesc || '2h 30m layover';
+    const hub = isHi ? (fromSt.code === 'PUNE' ? 'नागपुर' : 'केएसआर बेंगलुरु') : (choice.hubName || (fromSt.code === 'PUNE' ? 'Nagpur Junction' : 'KSR Bengaluru City'));
+    const layover = isHi ? '2 घंटे 15 मिनट लेओवर' : (choice.layoverDesc || '2h 15m layover');
     if (fromSt.code === 'PUNE') {
       return {
-        title: '⏱️ Guaranteed Connecting Transfer',
-        badge: 'Guaranteed Connection',
-        stops: ['Pune (17:35)', `Nagpur [Arr 07:15 • ${layover}]`, 'Nagpur (09:30)', `${toSt.name} (23:45)`]
+        title: isHi ? '⏱️ गारंटीकृत कनेक्टिंग ट्रांसफर' : '⏱️ Guaranteed Connecting Transfer',
+        badge: isHi ? 'गारंटीकृत कनेक्शन' : 'Guaranteed Connection',
+        stops: isHi
+          ? ['पुणे (17:35)', `नागपुर [आगमन 07:15 • ${layover}]`, 'नागपुर (09:30)', `${toName} (23:45)`]
+          : ['Pune (17:35)', `Nagpur [Arr 07:15 • ${layover}]`, 'Nagpur (09:30)', `${toSt.name} (23:45)`]
       };
     } else if (fromSt.code === 'CLT') {
       return {
-        title: '⏱️ Guaranteed Connecting Transfer',
-        badge: 'Guaranteed Connection',
-        stops: ['Kozhikode (13:20)', 'Palakkad (15:30)', `KSR Bengaluru [Arr 21:10 • ${layover}]`, 'Bengaluru (23:50)', `${toSt.name} (07:15)`]
+        title: isHi ? '⏱️ गारंटीकृत कनेक्टिंग ट्रांसफर' : '⏱️ Guaranteed Connecting Transfer',
+        badge: isHi ? 'गारंटीकृत कनेक्शन' : 'Guaranteed Connection',
+        stops: isHi
+          ? ['कोझिकोड (13:20)', 'पालक्कड़ (15:30)', `केएसआर बेंगलुरु [आगमन 21:10 • ${layover}]`, 'बेंगलुरु (23:50)', `${toName} (07:15)`]
+          : ['Kozhikode (13:20)', 'Palakkad (15:30)', `KSR Bengaluru [Arr 21:10 • ${layover}]`, 'Bengaluru (23:50)', `${toSt.name} (07:15)`]
       };
     } else {
       return {
-        title: '⏱️ Guaranteed Connecting Transfer',
-        badge: 'Guaranteed Connection',
-        stops: [`${fromSt.name} (Dep)`, `${hub} [${layover}]`, `${toSt.name} (Arr)`]
+        title: isHi ? '⏱️ गारंटीकृत कनेक्टिंग ट्रांसफर' : '⏱️ Guaranteed Connecting Transfer',
+        badge: isHi ? 'गारंटीकृत कनेक्शन' : 'Guaranteed Connection',
+        stops: [`${fromName} (Dep)`, `${hub} [${layover}]`, `${toName} (Arr)`]
       };
     }
   }
 }
 
 // --- Render Alternate Paths Results (When 0 direct trains run) ---
-function renderContinuousResultsDOM(container, routeResult) {
+export function renderContinuousResultsDOM(container, routeResult) {
+  container = container || document.getElementById('results-content-area');
+  routeResult = routeResult || lastRouteResult;
+  if (!container || !routeResult) return;
+
   const stagePanel = document.getElementById('results-stage-slider-panel');
   if (stagePanel) stagePanel.style.display = 'block';
 
@@ -626,17 +774,24 @@ function renderContinuousResultsDOM(container, routeResult) {
   const c2Halts = getDynamicTimetableHalts(2, selectedFromStation, selectedToStation, choice2);
   const c3Halts = getDynamicTimetableHalts(3, selectedFromStation, selectedToStation, choice3);
 
+  const isHi = getLanguage() === 'hi';
+  const fromNameDisp = getStationDisplayName(selectedFromStation);
+  const toNameDisp = getStationDisplayName(selectedToStation);
+  const dayNameDisp = getDayNameDisplay(selectedDate);
+  const targetNearbyStation = getStationByCode(targetNearbyCode);
+  const nearbyNameDisp = getStationDisplayName(targetNearbyStation);
+
   let html = `
     <div class="morph-results-container" id="morph-results-container">
       <!-- 1. Problem Statement Banner & Speech -->
       <div class="morph-banner-box" id="morph-banner-box">
         <div class="morph-problem-text" id="morph-problem-text">
-          ${problemStatement || `0 Direct trains found for ${selectedFromStation.name} on ${formatDateDisplay(selectedDate).split(',')[0]}. Alternative routing paths:`}
+          ${getProblemTextForVal(currentSliderVal, fromNameDisp, dayNameDisp)}
         </div>
         <div style="margin-top: 6px;">
-          <button class="btn-speech-trigger" id="btn-speech-trigger" title="Read choices aloud">
+          <button class="btn-speech-trigger" id="btn-speech-trigger" title="${isHi ? 'विकल्प पढ़कर सुनाएं' : 'Read choices aloud'}">
             <span>🔊</span>
-            <span id="speech-btn-label">Read choices aloud</span>
+            <span id="speech-btn-label">${isHi ? 'विकल्प पढ़कर सुनाएं' : 'Read choices aloud'}</span>
           </button>
         </div>
       </div>
@@ -657,25 +812,25 @@ function renderContinuousResultsDOM(container, routeResult) {
       ${choice2 ? `
         <div class="morph-card morph-card-primary" id="morph-card-2">
           <span class="morph-peek-badge" style="background: #e0f2fe; color: #0369a1;">
-            ★ Recommended • Next Direct Train
+            ${isHi ? '★ अनुशंसित • अगली सीधी ट्रेन' : '★ Recommended • Next Direct Train'}
           </span>
 
           <div class="morph-card-headline">
-            ${choice2.dayDate || 'Thursday, 5 Nov 2026'}
+            ${formatChoiceDayDate(choice2.dayDate, isHi)}
           </div>
 
           <div class="same-route-pill">
             <span>🚆</span>
-            <span>Same stations (${selectedFromStation.code} → ${selectedToStation.code}) • No station change</span>
+            <span>${isHi ? `समान स्टेशन (${selectedFromStation.code} → ${selectedToStation.code}) • स्टेशन बदलने की ज़रूरत नहीं` : `Same stations (${selectedFromStation.code} → ${selectedToStation.code}) • No station change`}</span>
           </div>
 
           <div class="morph-card-desc">
-            <strong>${choice2.trainName || 'Direct Express'}</strong> direct from ${selectedFromStation.name} at <strong>${choice2.departureTime || '15:15'}</strong> (${choice2.duration || '29h 00m'})
+            ${isHi ? `<strong>${formatTrainName(choice2.trainName, true)}</strong> ${fromNameDisp} से सीधे <strong>${choice2.departureTime || '15:15'}</strong> पर (${formatDuration(choice2.duration, true)})` : `<strong>${choice2.trainName || 'Direct Express'}</strong> direct from ${selectedFromStation.name} at <strong>${choice2.departureTime || '15:15'}</strong> (${choice2.duration || '29h 00m'})`}
           </div>
 
           <div style="display: flex; justify-content: space-between; align-items: center; margin: 4px 0 6px 0;">
             <span style="background: ${choice2.hasSeats ? '#dcfce7' : '#fef3c7'}; color: ${choice2.hasSeats ? '#166534' : '#92400e'}; font-size: 12px; font-weight: 700; padding: 4px 8px; border-radius: 6px;">
-              ${choice2.seatStatus || '✓ Seats Available'}
+              ${choice2.hasSeats ? (isHi ? '✓ सीटें उपलब्ध (42)' : (choice2.seatStatus || '✓ Seats Available')) : (isHi ? 'वेटिंग लिस्ट 19' : 'Waiting list 19')}
             </span>
             <div class="morph-fare-display" id="card-2-fare-display">₹${choice2.fare || 1890}</div>
           </div>
@@ -683,8 +838,8 @@ function renderContinuousResultsDOM(container, routeResult) {
           <!-- Level 5 Explorer: Coach Class Matrix & Halts -->
           <div class="explorer-class-matrix">
             <div class="explorer-matrix-title">
-              <span>Coach Availability & Fare</span>
-              <span style="font-size: 10px; color: #0284c7;">Tap class to select</span>
+              <span>${isHi ? 'कोच उपलब्धता व किराया' : 'Coach Availability & Fare'}</span>
+              <span style="font-size: 10px; color: #0284c7;">${isHi ? 'श्रेणी चुनने के लिए टैप करें' : 'Tap class to select'}</span>
             </div>
             <div class="explorer-chips-grid">
               ${c2Matrix.map(m => `
@@ -711,28 +866,28 @@ function renderContinuousResultsDOM(container, routeResult) {
           </div>
 
           <button class="btn-morph-book" data-choice="2" style="margin-top: 8px;">
-            Book for ${choice2.dayDate ? choice2.dayDate.split(',')[0] : 'Saturday'}
+            ${isHi ? `${formatChoiceDayOnly(choice2.dayDate, true)} के लिए बुक करें` : `Book for ${formatChoiceDayOnly(choice2.dayDate, false)}`}
           </button>
         </div>
       ` : ''}
 
       <!-- Toggle button shown at Level 1.0 to reveal "More Options Today" -->
       <button id="btn-toggle-more-today" style="background: #ffffff; border: 1.5px dashed #cbd5e1; border-radius: 12px; padding: 12px 14px; font-size: 13px; font-weight: 700; color: #334155; width: 100%; cursor: pointer; display: none; justify-content: center; align-items: center; gap: 6px; box-shadow: 0 1px 2px rgba(0,0,0,0.04);">
-        <span>+ Need to travel today? More options (Nearby Station / Break Journey)</span>
+        <span>${isHi ? '+ आज ही यात्रा करनी है? 2 विकल्प देखें (पास का स्टेशन / ब्रेक जर्नी)' : '+ Need to travel today? More options (Nearby Station / Break Journey)'}</span>
       </button>
 
       <!-- 5. "MORE OPTIONS TO TRAVEL TODAY" SECTION (Clear Distinction) -->
       <div id="more-today-options-section" style="display: flex; flex-direction: column; gap: 12px;">
         <div class="more-options-divider">
           <div class="more-options-title-row">
-            <span class="more-options-title">Need to travel today? More Options</span>
+            <span class="more-options-title">${isHi ? 'क्या आज ही यात्रा करनी है? अन्य विकल्प' : 'Need to travel today? More Options'}</span>
           </div>
           <div class="more-options-subtitle">
-            Since no direct train runs today, choose how you want to adjust your trip:
+            ${isHi ? 'आज कोई सीधी ट्रेन नहीं है, इसलिए इनमें से एक विकल्प चुनें:' : 'Since no direct train runs today, choose how you want to adjust your trip:'}
           </div>
           <div class="distinction-pills-row">
-            <span class="distinction-pill nearby">📍 Nearby Boarding Station</span>
-            <span class="distinction-pill break-journey">🔀 Break the Journey (2 Trains)</span>
+            <span class="distinction-pill nearby">${isHi ? '📍 पास का बोर्डिंग स्टेशन' : '📍 Nearby Boarding Station'}</span>
+            <span class="distinction-pill break-journey">${isHi ? '🔀 यात्रा विभाजन (2 ट्रेनें)' : '🔀 Break the Journey (2 Trains)'}</span>
           </div>
         </div>
 
@@ -740,26 +895,26 @@ function renderContinuousResultsDOM(container, routeResult) {
         ${choice1 ? `
           <div class="morph-card" id="morph-card-1">
             <span class="morph-peek-badge" style="background: #dcfce7; color: #15803d;">
-              Option 2 • Nearby Station (Leaves Today)
+              ${isHi ? 'विकल्प 2 • पास का स्टेशन (आज रवाना)' : 'Option 2 • Nearby Station (Leaves Today)'}
             </span>
 
             <div class="morph-card-headline">
-              Board from ${choice1.stationName || 'Nearby Station'}
+              ${isHi ? `${nearbyNameDisp} (${targetNearbyCode}) से बोर्ड करें` : `Board from ${choice1.stationName || nearbyNameDisp}`}
             </div>
 
             <!-- CLEAN DISTANCE CALLOUT -->
             <div class="distance-callout-pill">
               <span>📍</span>
-              <span><strong>${displayDistKm} km away</strong> • ${displayDistTime} via ${displayDistVia}</span>
+              <span><strong>${displayDistKm} ${isHi ? 'किमी दूर' : 'km away'}</strong> • ${formatRoadTime(displayDistTime, isHi)} ${formatRouteVia(displayDistVia, isHi)}</span>
             </div>
 
             <div class="morph-card-desc">
-              <strong>${choice1.trainName || 'Connect Express'}</strong> leaves today at <strong>${choice1.departureTime || '17:15'}</strong>.
+              ${isHi ? `<strong>${formatTrainName(choice1.trainName, true)}</strong> आज ही <strong>${choice1.departureTime || '17:15'}</strong> पर रवाना होती है।` : `<strong>${choice1.trainName || 'Connect Express'}</strong> leaves today at <strong>${choice1.departureTime || '17:15'}</strong>.`}
             </div>
 
             <div style="display: flex; justify-content: space-between; align-items: center; margin: 4px 0 6px 0;">
               <span style="background: #dcfce7; color: #166534; font-size: 12px; font-weight: 800; padding: 4px 8px; border-radius: 6px;">
-                ${choice1.seatStatus || '✓ Seats Available'}
+                ${isHi ? '✓ सीटें उपलब्ध हैं' : (choice1.seatStatus || '✓ Seats Available')}
               </span>
               <div class="morph-fare-display" id="card-1-fare-display">₹${choice1.fare || 440}</div>
             </div>
@@ -767,8 +922,8 @@ function renderContinuousResultsDOM(container, routeResult) {
             <!-- Level 5 Explorer: Coach Class Matrix & Halts -->
             <div class="explorer-class-matrix">
               <div class="explorer-matrix-title">
-                <span>Coach Availability & Fare</span>
-                <span style="font-size: 10px; color: #0284c7;">Tap class to select</span>
+                <span>${isHi ? 'कोच उपलब्धता व किराया' : 'Coach Availability & Fare'}</span>
+                <span style="font-size: 10px; color: #0284c7;">${isHi ? 'श्रेणी चुनने के लिए टैप करें' : 'Tap class to select'}</span>
               </div>
               <div class="explorer-chips-grid">
                 ${c1Matrix.map(m => `
@@ -795,7 +950,7 @@ function renderContinuousResultsDOM(container, routeResult) {
             </div>
 
             <button class="btn-morph-book" data-choice="1" style="margin-top: 8px;">
-              Book from ${choice1.stationName || 'Nearby Station'} (Today)
+              ${isHi ? `${nearbyNameDisp} से बुक करें (आज)` : `Book from ${choice1.stationName || nearbyNameDisp} (Today)`}
             </button>
           </div>
         ` : ''}
@@ -804,25 +959,25 @@ function renderContinuousResultsDOM(container, routeResult) {
         ${choice3 ? `
           <div id="morph-card-3-wrapper" style="margin-bottom: 24px;">
             <button id="btn-toggle-choice-3" style="background: #ffffff; border: 1.5px dashed #cbd5e1; border-radius: 12px; padding: 12px 14px; font-size: 13px; font-weight: 700; color: #475569; width: 100%; cursor: pointer; display: flex; justify-content: center; align-items: center; gap: 6px; box-shadow: 0 1px 2px rgba(0,0,0,0.04);">
-              <span>+ Break the journey (2 trains via ${choice3.hubName || 'Connecting Hub'})</span>
+              <span>${isHi ? `+ यात्रा विभाजन विकल्प देखें (${formatHubName(choice3.hubName, true)} होकर 2 ट्रेनें)` : `+ Break the journey (2 trains via ${choice3.hubName || 'Connecting Hub'})`}</span>
             </button>
 
             <div class="morph-card" id="morph-card-3" style="margin-top: 10px; display: none;">
               <span class="morph-peek-badge" style="background: #f3e8ff; color: #6b21a8;">
-                Option 3 • Break the Journey (2 Trains)
+                ${isHi ? 'विकल्प 3 • यात्रा विभाजन (2 ट्रेनें)' : 'Option 3 • Break the Journey (2 Trains)'}
               </span>
 
               <div class="morph-card-headline">
-                Via ${choice3.hubName || 'Connecting Hub'}
+                ${isHi ? `${formatHubName(choice3.hubName, true)} होकर` : `Via ${choice3.hubName || 'Connecting Hub'}`}
               </div>
 
               <div class="morph-card-desc">
-                ${choice3.trainsDesc || 'Two-train route through hub'} • <strong>${choice3.layoverDesc || '2h 30m comfortable layover'}</strong>
+                ${isHi ? `दो-ट्रेन मार्ग • <strong>${formatLayover(choice3.layoverDesc, true)}</strong>` : `${choice3.trainsDesc || 'Two-train route through hub'} • <strong>${choice3.layoverDesc || '2h 30m comfortable layover'}</strong>`}
               </div>
 
               <div style="display: flex; justify-content: space-between; align-items: center; margin: 4px 0 6px 0;">
                 <span style="background: #dcfce7; color: #166534; font-size: 12px; font-weight: 700; padding: 4px 8px; border-radius: 6px;">
-                  ${choice3.seatStatus || '✓ Seats on Both Trains'}
+                  ${isHi ? '✓ दोनों ट्रेनों में सीटें उपलब्ध' : (choice3.seatStatus || '✓ Seats on Both Trains')}
                 </span>
                 <div class="morph-fare-display" id="card-3-fare-display">₹${choice3.fare || 1620}</div>
               </div>
@@ -830,8 +985,8 @@ function renderContinuousResultsDOM(container, routeResult) {
               <!-- Level 5 Explorer: Coach Class Matrix & Halts -->
               <div class="explorer-class-matrix">
                 <div class="explorer-matrix-title">
-                  <span>Connecting Fares & Classes</span>
-                  <span style="font-size: 10px; color: #0284c7;">Both Trains Included</span>
+                  <span>${isHi ? 'कनेक्टिंग किराया व श्रेणियां' : 'Connecting Fares & Classes'}</span>
+                  <span style="font-size: 10px; color: #0284c7;">${isHi ? 'दोनों ट्रेनें शामिल हैं' : 'Both Trains Included'}</span>
                 </div>
                 <div class="explorer-chips-grid">
                   ${c3Matrix.map(m => `
@@ -846,7 +1001,7 @@ function renderContinuousResultsDOM(container, routeResult) {
                 <div class="explorer-timetable-halts">
                   <div class="halts-title-row">
                     <span>${c3Halts.title}</span>
-                    <span style="font-size: 9.5px; color: #16a34a; font-weight: 700;">${c3Halts.badge || 'Guaranteed Connection'}</span>
+                    <span style="font-size: 9.5px; color: #16a34a; font-weight: 700;">${c3Halts.badge || (isHi ? 'गारंटीकृत कनेक्शन' : 'Guaranteed Connection')}</span>
                   </div>
                   <div class="halts-stops-pills">
                     ${c3Halts.stops.map((stop, i) => `
@@ -858,7 +1013,7 @@ function renderContinuousResultsDOM(container, routeResult) {
               </div>
 
               <button class="btn-morph-book" data-choice="3" style="margin-top: 8px;">
-                Book Break Journey (2 Trains)
+                ${isHi ? 'ब्रेक जर्नी बुक करें (2 ट्रेनें)' : 'Book Break Journey (2 Trains)'}
               </button>
             </div>
           </div>
@@ -891,17 +1046,24 @@ function renderContinuousResultsDOM(container, routeResult) {
   const speechBtn = document.getElementById('btn-speech-trigger');
   if (speechBtn) {
     speechBtn.addEventListener('click', () => {
-      const scriptToRead = readAloudScript || problemStatement;
+      const isHi = getLanguage() === 'hi';
+      const c2DayDisp = formatChoiceDayDate(choice2?.dayDate, isHi);
+      const hubDisp = formatHubName(choice3?.hubName, isHi);
+      const fallbackScript = isHi
+        ? `${dayNameDisp} को ${fromNameDisp} से कोई सीधी ट्रेन नहीं है। पहला विकल्प: अगली सीधी ट्रेन ${c2DayDisp} को है। यदि आप आज ही यात्रा करना चाहते हैं, तो पास के ${nearbyNameDisp} स्टेशन से ट्रेन लें या ${hubDisp} होकर यात्रा विभाजित करें।`
+        : `There is no direct train from ${fromNameDisp} on ${dayNameDisp}. First option: Next direct train leaves on ${c2DayDisp}. Or to travel today, board from nearby ${choice1?.stationName || targetNearbyCode} (${displayDistKm} km away) or break your journey via ${choice3?.hubName || 'Nagpur Junction'}.`;
+      const scriptToRead = fallbackScript;
       const labelSpan = document.getElementById('speech-btn-label');
       speakText(
         scriptToRead,
+        getLanguage(),
         () => {
           speechBtn.classList.add('speaking');
-          if (labelSpan) labelSpan.textContent = 'Speaking... Tap to stop';
+          if (labelSpan) labelSpan.textContent = isHi ? 'बोल रहा है... रोकने के लिए टैप करें' : 'Speaking... Tap to stop';
         },
         () => {
           speechBtn.classList.remove('speaking');
-          if (labelSpan) labelSpan.textContent = 'Read this aloud';
+          if (labelSpan) labelSpan.textContent = isHi ? 'विकल्प पढ़कर सुनाएं' : 'Read choices aloud';
         }
       );
     });
@@ -987,14 +1149,19 @@ function handleDateSelectedOnResults(dayData) {
 
 // --- Booking Screen Setup (Image 4 Clone) ---
 function handleBookingSelect(choiceId, customDirectDay = null) {
-  let trainName = 'AZAD HIND EXP (12129)';
+  currentBookingData = { choiceId, customDirectDay };
+  const isHi = getLanguage() === 'hi';
+  const fromDisp = getStationDisplayName(selectedFromStation);
+  const toDisp = getStationDisplayName(selectedToStation);
+
+  let trainName = isHi ? 'आज़ाद हिंद एक्सप्रेस (12129)' : 'AZAD HIND EXP (12129)';
   let departure = '18:35';
   let arrival = '05:25';
-  let duration = '34h:50m';
+  let duration = isHi ? '34 घंटे 50 मिनट' : '34h:50m';
   let fare = 2150;
-  let fromName = `${selectedFromStation.name.toUpperCase()} (${selectedFromStation.code})`;
-  let toName = `${selectedToStation.name.toUpperCase()} (${selectedToStation.code})`;
-  let classPill = 'AC 3 Tier (3A) | General';
+  let fromName = `${fromDisp.toUpperCase()} (${selectedFromStation.code})`;
+  let toName = `${toDisp.toUpperCase()} (${selectedToStation.code})`;
+  let classPill = isHi ? 'एसी 3 टियर (3A) | सामान्य कोटा' : 'AC 3 Tier (3A) | General';
 
   const distInfo = getNearbyDistanceDetails(
     selectedFromStation.code,
@@ -1002,38 +1169,40 @@ function handleBookingSelect(choiceId, customDirectDay = null) {
   );
 
   if (customDirectDay) {
-    trainName = `${customDirectDay.trainName || 'DIRECT DURONTO EXP'} (12221)`;
+    trainName = isHi ? `${formatTrainName(customDirectDay.trainName, true)} (12221)` : `${customDirectDay.trainName || 'DIRECT DURONTO EXP'} (12221)`;
     departure = customDirectDay.departureTime || '15:15';
     arrival = '20:40';
-    duration = '29h:25m';
+    duration = isHi ? '29 घंटे 25 मिनट' : '29h:25m';
     fare = customDirectDay.fare || 1890;
-    classPill = 'Sleeper (SL) | General';
+    classPill = isHi ? 'स्लीपर (SL) | सामान्य कोटा' : 'Sleeper (SL) | General';
   } else if (choiceId === '1' && lastRouteResult?.choice1) {
     const c1 = lastRouteResult.choice1;
-    trainName = `${c1.trainName || 'CSMT CONNECT EXPRESS'} (Leaves Today)`;
+    trainName = isHi ? `${formatTrainName(c1.trainName, true)} (आज ही रवाना)` : `${c1.trainName || 'CSMT CONNECT EXPRESS'} (Leaves Today)`;
     departure = c1.departureTime || '17:15';
     arrival = '21:30';
-    duration = '4h:15m';
+    duration = isHi ? '4 घंटे 15 मिनट' : '4h:15m';
     fare = c1.fare || 440;
-    fromName = `${c1.stationName.toUpperCase()} (${distInfo.distanceKm} km away • ${distInfo.travelTimeFormatted})`;
-    classPill = `${c1.selectedClass || 'CC'} | General`;
+    fromName = isHi
+      ? `${getStationDisplayName(getStationByCode(getLogicalNearbyStationCode(selectedFromStation.code)))} (${distInfo.distanceKm} किमी दूर • ${formatRoadTime(distInfo.travelTimeFormatted, true)})`
+      : `${c1.stationName.toUpperCase()} (${distInfo.distanceKm} km away • ${distInfo.travelTimeFormatted})`;
+    classPill = isHi ? `${c1.selectedClass || 'CC'} | सामान्य कोटा` : `${c1.selectedClass || 'CC'} | General`;
   } else if (choiceId === '2' && lastRouteResult?.choice2) {
     const c2 = lastRouteResult.choice2;
-    trainName = `${c2.trainName || 'PUNE HOWRAH DURONTO EXP'} (12221)`;
+    trainName = isHi ? `${formatTrainName(c2.trainName, true)} (12221)` : `${c2.trainName || 'PUNE HOWRAH DURONTO EXP'} (12221)`;
     departure = c2.departureTime || '15:15';
     arrival = '20:40';
-    duration = c2.duration || '29h:00m';
+    duration = isHi ? formatDuration(c2.duration, true) : (c2.duration || '29h 00m');
     fare = c2.fare || 1890;
-    classPill = `${c2.selectedClass || '3A'} | General`;
+    classPill = isHi ? `${c2.selectedClass || '3A'} | सामान्य कोटा` : `${c2.selectedClass || '3A'} | General`;
   } else if (choiceId === '3' && lastRouteResult?.choice3) {
     const c3 = lastRouteResult.choice3;
-    trainName = `CONNECTING: ${selectedFromStation.code} → NGP → ${selectedToStation.code}`;
+    trainName = isHi ? `कनेक्टिंग: ${selectedFromStation.code} → NGP → ${selectedToStation.code}` : `CONNECTING: ${selectedFromStation.code} → NGP → ${selectedToStation.code}`;
     departure = '17:35';
     arrival = '23:45';
-    duration = '30h:10m';
+    duration = isHi ? '30 घंटे 10 मिनट' : '30h:10m';
     fare = c3.fare || 1620;
-    fromName = `${selectedFromStation.name.toUpperCase()} (Via ${c3.hubName || 'Nagpur'})`;
-    classPill = `${c3.selectedClass || '3A + 3A'} | General`;
+    fromName = isHi ? `${fromDisp} (${formatHubName(c3.hubName, true)} होकर)` : `${selectedFromStation.name.toUpperCase()} (Via ${c3.hubName || 'Nagpur'})`;
+    classPill = isHi ? `${c3.selectedClass || '3A + 3A'} | सामान्य कोटा` : `${c3.selectedClass || '3A + 3A'} | General`;
   }
 
   // Update Image 4 Clone UI Elements
@@ -1045,8 +1214,8 @@ function handleBookingSelect(choiceId, customDirectDay = null) {
   document.getElementById('summary-to-station').textContent = toName;
   document.getElementById('summary-dep-date').textContent = formatDateDisplay(selectedDate);
   document.getElementById('summary-class-pill').textContent = classPill;
-  document.getElementById('summary-boarding-station').textContent = `${selectedFromStation.name.toUpperCase()} - ${selectedFromStation.code}`;
-  document.getElementById('booking-header-subtitle').textContent = `${selectedFromStation.code} To ${selectedToStation.code} | ${formatDateDisplay(selectedDate)}`;
+  document.getElementById('summary-boarding-station').textContent = `${fromDisp.toUpperCase()} - ${selectedFromStation.code}`;
+  document.getElementById('booking-header-subtitle').textContent = `${selectedFromStation.code} ${isHi ? 'से' : 'To'} ${selectedToStation.code} | ${formatDateDisplay(selectedDate)}`;
 
   // Show bottom passenger sheet as shown in Image 4
   const sheet = document.getElementById('existing-passenger-sheet');
@@ -1056,14 +1225,17 @@ function handleBookingSelect(choiceId, customDirectDay = null) {
 }
 
 // --- Execute Search Flow ---
-async function executeSearch() {
+export async function executeSearch() {
   const fromCode = document.getElementById('search-from-station').value;
   const toCode = document.getElementById('search-to-station').value;
 
   selectedFromStation = getStationByCode(fromCode);
   selectedToStation = getStationByCode(toCode);
 
-  document.getElementById('results-header-title').textContent = `${selectedFromStation.name.toUpperCase()} TO ${selectedToStation.name.toUpperCase()}`;
+  const isHi = getLanguage() === 'hi';
+  const fromDisp = getStationDisplayName(selectedFromStation);
+  const toDisp = getStationDisplayName(selectedToStation);
+  document.getElementById('results-header-title').textContent = `${fromDisp.toUpperCase()} ${isHi ? 'से' : 'TO'} ${toDisp.toUpperCase()}`;
 
   navigateTo('screen-results');
   setTimeout(updateResultsHeaderSticky, 50);
@@ -1082,10 +1254,10 @@ async function executeSearch() {
       <div style="width: 44px; height: 44px; border: 4px solid #e5e7eb; border-top-color: #ff5252; border-radius: 50%; animation: spin 0.8s linear infinite;"></div>
       <div>
         <div style="font-size: 15px; font-weight: 800; color: #111827; margin-bottom: 4px;">
-          Checking Realtime Trains...
+          ${isHi ? 'ट्रेनों की लाइव स्थिति जांची जा रही है...' : 'Checking Realtime Trains...'}
         </div>
         <div style="font-size: 12px; color: #6b7280; max-width: 280px; line-height: 1.4;">
-          ${hasOpenAiKey() ? 'OpenAI (gpt-4o-mini) is calculating alternative stations and routes...' : 'Calculating alternative stations, distance, and routes...'}
+          ${hasOpenAiKey() ? (isHi ? 'OpenAI वैकल्पिक स्टेशन व यात्रा मार्ग खोज रहा है...' : 'OpenAI (gpt-4o-mini) is calculating alternative stations and routes...') : (isHi ? 'वैकल्पिक स्टेशन, दूरी और कनेक्टिंग ट्रेनें खोजी जा रही हैं...' : 'Calculating alternative stations, distance, and routes...')}
         </div>
       </div>
     </div>
@@ -1129,7 +1301,7 @@ function renderStationPickerItems(stations) {
         <div class="station-item-icon">🚉</div>
         <div>
           <div class="station-item-code">${s.code}</div>
-          <div class="station-item-fullname">${s.name}</div>
+          <div class="station-item-fullname">${getStationDisplayName(s)}</div>
         </div>
       </div>
       <div class="station-item-badge">${s.state}</div>
@@ -1158,9 +1330,10 @@ function openStationPickerModal(mode) {
   const modal = document.getElementById('station-picker-modal');
   const title = document.getElementById('station-picker-modal-title');
   const input = document.getElementById('station-search-input');
+  const isHi = getLanguage() === 'hi';
 
   if (title) {
-    title.textContent = mode === 'from' ? 'Select Origin Station (From)' : 'Select Destination Station (To)';
+    title.textContent = mode === 'from' ? (isHi ? 'प्रस्थान स्टेशन चुनें (From)' : 'Select Origin Station (From)') : (isHi ? 'गंतव्य स्टेशन चुनें (To)' : 'Select Destination Station (To)');
   }
   if (input) {
     input.value = '';
@@ -1179,15 +1352,23 @@ function closeStationPickerModal() {
 function updateStationCardDisplays(fromCode, toCode) {
   const fromSt = getStationByCode(fromCode);
   const toSt = getStationByCode(toCode);
+  selectedFromStation = fromSt;
+  selectedToStation = toSt;
 
-  document.getElementById('display-from-code').textContent = fromSt.code;
-  document.getElementById('display-from-name').textContent = fromSt.name;
+  const displayFromCode = document.getElementById('display-from-code');
+  const displayFromName = document.getElementById('display-from-name');
+  const displayToCode = document.getElementById('display-to-code');
+  const displayToName = document.getElementById('display-to-name');
 
-  document.getElementById('display-to-code').textContent = toSt.code;
-  document.getElementById('display-to-name').textContent = toSt.name;
+  if (displayFromCode) displayFromCode.textContent = fromSt.code;
+  if (displayFromName) displayFromName.textContent = getStationDisplayName(fromSt);
+  if (displayToCode) displayToCode.textContent = toSt.code;
+  if (displayToName) displayToName.textContent = getStationDisplayName(toSt);
 
-  document.getElementById('search-from-station').value = fromCode;
-  document.getElementById('search-to-station').value = toCode;
+  const selFrom = document.getElementById('search-from-station');
+  const selTo = document.getElementById('search-to-station');
+  if (selFrom) selFrom.value = fromCode;
+  if (selTo) selTo.value = toCode;
 }
 
 function populateStationSelects() {
@@ -1195,40 +1376,38 @@ function populateStationSelects() {
   const toSelect = document.getElementById('search-to-station');
   if (!fromSelect || !toSelect) return;
 
+  const curFrom = fromSelect.value || (selectedFromStation ? selectedFromStation.code : 'PUNE');
+  const curTo = toSelect.value || (selectedToStation ? selectedToStation.code : 'HWH');
+
   fromSelect.innerHTML = '';
   toSelect.innerHTML = '';
 
   SAMPLE_STATIONS.forEach(s => {
     const opt1 = document.createElement('option');
     opt1.value = s.code;
-    opt1.textContent = `${s.name} (${s.code})`;
+    opt1.textContent = `${getStationDisplayName(s)} (${s.code})`;
     fromSelect.appendChild(opt1);
 
     const opt2 = document.createElement('option');
     opt2.value = s.code;
-    opt2.textContent = `${s.name} (${s.code})`;
+    opt2.textContent = `${getStationDisplayName(s)} (${s.code})`;
     toSelect.appendChild(opt2);
   });
 
-  updateStationCardDisplays('PUNE', 'HWH');
+  updateStationCardDisplays(curFrom, curTo);
 }
 
 // --- Search Screen Date Selector & Side Chips (Image 2 Clone) ---
 function updateDateDisplayAndChips() {
   const dateDisplay = document.getElementById('search-date-display');
   if (dateDisplay) {
-    const d = selectedDate;
-    const months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
-    const days = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
-    dateDisplay.textContent = `${days[d.getDay()]}, ${d.getDate()} ${months[d.getMonth()]}`;
+    dateDisplay.textContent = formatDateDisplay(selectedDate);
   }
 
   const chipsRow = document.getElementById('date-chips-row');
   if (!chipsRow) return;
 
   chipsRow.innerHTML = '';
-  const daysFull = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
-  const months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
 
   // Render 3 chips on the right matching Image 2 reference (e.g. 6 Nov Friday, 7 Nov Saturday, 8 Nov Sunday)
   for (let i = 1; i <= 3; i++) {
@@ -1238,8 +1417,8 @@ function updateDateDisplayAndChips() {
     const chip = document.createElement('div');
     chip.className = 'date-side-chip';
     chip.innerHTML = `
-      <div class="chip-day-date">${chipDate.getDate()} ${months[chipDate.getMonth()]}</div>
-      <div class="chip-dow">${daysFull[chipDate.getDay()]}</div>
+      <div class="chip-day-date">${chipDate.getDate()} ${getMonthNameDisplay(chipDate.getMonth())}</div>
+      <div class="chip-dow">${getDayNameDisplay(chipDate)}</div>
     `;
 
     chip.addEventListener('click', () => {
@@ -1290,13 +1469,296 @@ function closeApiKeyModal() {
   if (modal) modal.classList.remove('open');
 }
 
+// --- Language Switching Engine (Hindi & English) ---
+export function switchAppLanguage(newLang) {
+  setLanguage(newLang);
+  const isHi = newLang === 'hi';
+
+  // Stop any active speech read-aloud when switching language
+  stopSpeaking();
+
+  // 1. Update header language pills across all screens
+  document.querySelectorAll('.lang-toggle-pill-btn').forEach(btn => {
+    btn.classList.toggle('active', btn.getAttribute('data-lang') === newLang);
+  });
+
+  // 2. Update home screen language selection cards
+  const cardEn = document.getElementById('card-lang-en');
+  const cardHi = document.getElementById('card-lang-hi');
+  if (cardEn) cardEn.classList.toggle('active', newLang === 'en');
+  if (cardHi) cardHi.classList.toggle('active', newLang === 'hi');
+
+  const txtChooseLangTitle = document.getElementById('txt-choose-lang-title');
+  if (txtChooseLangTitle) txtChooseLangTitle.textContent = t('chooseLanguageTitle');
+
+  const txtLangBadge = document.getElementById('txt-lang-badge');
+  if (txtLangBadge) txtLangBadge.textContent = isHi ? 'द्विभाषी सहायता' : 'Dual Language';
+
+  const txtEnSub = document.getElementById('txt-en-sub');
+  if (txtEnSub) txtEnSub.textContent = isHi ? 'मानक अंग्रेजी इंटरफेस' : 'Standard English interface';
+
+  const txtHiSub = document.getElementById('txt-hi-sub');
+  if (txtHiSub) txtHiSub.textContent = isHi ? 'हिंदी भाषा व आवाज़ सहायता' : 'Hindi language & voice assistance';
+
+  // 3. Screen 1: Home
+  const homeHeaderTitle = document.getElementById('home-header-title');
+  if (homeHeaderTitle) homeHeaderTitle.textContent = t('trainServiceTitle');
+
+  const squircleMap = {
+    'sq-book-ticket': 'bookTicket',
+    'sq-my-bookings': 'myBookings',
+    'sq-pnr-enquiry': 'pnrEnquiry',
+    'sq-last-txn': 'lastTransaction',
+    'sq-upcoming-journey': 'upcomingJourney',
+    'sq-cancel-ticket': 'cancelTicket',
+    'sq-file-tdr': 'fileTdr',
+    'sq-refund-history': 'refundHistory',
+    'sq-ewallet': 'irctcEWallet',
+    'sq-chart-vacancy': 'chartVacancy',
+    'sq-train-schedule': 'trainSchedule',
+    'sq-track-train': 'trackYourTrain',
+    'sq-delhi-metro': 'delhiMetro',
+    'sq-luggage-booking': 'luggageBooking',
+    'sq-pet-booking': 'dogCatBooking'
+  };
+  Object.entries(squircleMap).forEach(([id, key]) => {
+    const el = document.getElementById(id);
+    if (el) el.textContent = t(key);
+  });
+
+  const infoTitle = document.getElementById('txt-info-title');
+  if (infoTitle) infoTitle.textContent = t('infoTitle');
+
+  const infoDesc = document.getElementById('txt-info-desc');
+  if (infoDesc) infoDesc.innerHTML = t('infoDesc');
+
+  // Bottom Navigation tabs
+  const navMap = {
+    'nav-lbl-home': 'navHome',
+    'nav-lbl-account': 'navAccount',
+    'nav-lbl-shop': 'navShop',
+    'nav-lbl-txns': 'navTransactions',
+    'nav-lbl-more': 'navMore'
+  };
+  Object.entries(navMap).forEach(([id, key]) => {
+    const el = document.getElementById(id);
+    if (el) el.textContent = t(key);
+  });
+
+  // 4. Screen 2: Train Search
+  const searchHeaderTitle = document.getElementById('search-header-title');
+  if (searchHeaderTitle) searchHeaderTitle.textContent = t('trainSearchTitle');
+
+  const lblFromText = document.getElementById('lbl-from-text');
+  if (lblFromText) lblFromText.textContent = t('fromLabel');
+
+  const lblFromChange = document.getElementById('lbl-from-change');
+  if (lblFromChange) lblFromChange.textContent = t('changeBadge');
+
+  const lblToText = document.getElementById('lbl-to-text');
+  if (lblToText) lblToText.textContent = t('toLabel');
+
+  const lblToChange = document.getElementById('lbl-to-change');
+  if (lblToChange) lblToChange.textContent = t('changeBadge');
+
+  const lblClassTitle = document.getElementById('lbl-class-title');
+  if (lblClassTitle) lblClassTitle.textContent = t('classLabel');
+
+  const lblClassValue = document.getElementById('lbl-class-value');
+  if (lblClassValue) lblClassValue.textContent = t('allClasses');
+
+  const lblQuotaTitle = document.getElementById('lbl-quota-title');
+  if (lblQuotaTitle) lblQuotaTitle.textContent = t('quotaLabel');
+
+  const lblQuotaValue = document.getElementById('lbl-quota-value');
+  if (lblQuotaValue) lblQuotaValue.textContent = t('generalQuota');
+
+  const lblDepDateTitle = document.getElementById('lbl-dep-date-title');
+  if (lblDepDateTitle) lblDepDateTitle.textContent = t('depDateLabel');
+
+  const lblFlexible = document.getElementById('lbl-flexible');
+  if (lblFlexible) lblFlexible.textContent = t('flexibleWithDate');
+
+  const lblConnecting = document.getElementById('lbl-connecting');
+  if (lblConnecting) lblConnecting.textContent = t('connectingJourney');
+
+  const lblConcession = document.getElementById('lbl-concession');
+  if (lblConcession) lblConcession.textContent = t('concessionLabel');
+
+  const btnExecuteSearch = document.getElementById('btn-execute-search');
+  if (btnExecuteSearch) btnExecuteSearch.textContent = t('searchTrainsBtn');
+
+  const txtRecentSearchesTitle = document.getElementById('txt-recent-searches-title');
+  if (txtRecentSearchesTitle) txtRecentSearchesTitle.textContent = t('recentSearchesTitle');
+
+  const txtFavJourneyTitle = document.getElementById('txt-favourite-journey-title');
+  if (txtFavJourneyTitle) txtFavJourneyTitle.textContent = t('favouriteJourneyTitle');
+
+  const txtFavViewAll = document.getElementById('txt-fav-view-all');
+  if (txtFavViewAll) txtFavViewAll.textContent = t('viewAllLink');
+
+  const txtRecentMeta1 = document.getElementById('txt-recent-meta-1');
+  if (txtRecentMeta1) txtRecentMeta1.textContent = t('mondayDirect');
+
+  const txtRecentClass1 = document.getElementById('txt-recent-class-1');
+  if (txtRecentClass1) txtRecentClass1.textContent = t('allClasses');
+
+  const txtRecentClass2 = document.getElementById('txt-recent-class-2');
+  if (txtRecentClass2) txtRecentClass2.textContent = t('allClasses');
+
+  const txtRecentMeta3 = document.getElementById('txt-recent-meta-3');
+  if (txtRecentMeta3) txtRecentMeta3.textContent = t('wednesdayDirect');
+
+  const txtRecentClass3 = document.getElementById('txt-recent-class-3');
+  if (txtRecentClass3) txtRecentClass3.textContent = t('allClasses');
+
+  const txtFavMetaTrain = document.getElementById('txt-fav-meta-train');
+  if (txtFavMetaTrain) txtFavMetaTrain.textContent = t('trainNo');
+
+  const txtFavMetaQuota = document.getElementById('txt-fav-meta-quota');
+  if (txtFavMetaQuota) txtFavMetaQuota.textContent = t('quotaGn');
+
+  // Update Station Cards & Date Box
+  const curFrom = document.getElementById('search-from-station')?.value || (selectedFromStation ? selectedFromStation.code : 'PUNE');
+  const curTo = document.getElementById('search-to-station')?.value || (selectedToStation ? selectedToStation.code : 'HWH');
+  updateStationCardDisplays(curFrom, curTo);
+  updateDateDisplayAndChips();
+
+  // 5. Screen 3: Results
+  const sliderLabelFirst = document.getElementById('slider-label-first');
+  if (sliderLabelFirst) sliderLabelFirst.textContent = t('sliderLabelFirst');
+
+  const sliderLabelLast = document.getElementById('slider-label-last');
+  if (sliderLabelLast) sliderLabelLast.textContent = t('sliderLabelLast');
+
+  const lblFareBreakup = document.getElementById('lbl-fare-breakup');
+  if (lblFareBreakup) lblFareBreakup.textContent = t('fareBreakup');
+
+  const bottomBarProceedBtn = document.getElementById('bottom-bar-proceed-btn');
+  if (bottomBarProceedBtn) bottomBarProceedBtn.textContent = t('passengerDetailsBtn');
+
+  // If currently displaying results or lastRouteResult exists, re-render
+  if (lastRouteResult) {
+    const fromDisp = getStationDisplayName(selectedFromStation);
+    const toDisp = getStationDisplayName(selectedToStation);
+    const resultsHeaderTitle = document.getElementById('results-header-title');
+    if (resultsHeaderTitle) {
+      resultsHeaderTitle.textContent = `${fromDisp.toUpperCase()} ${isHi ? 'से' : 'TO'} ${toDisp.toUpperCase()}`;
+    }
+
+    const directCount = document.getElementById('direct-trains-found-count');
+    if (directCount) directCount.textContent = t('directTrainsFoundCount');
+
+    const resultsArea = document.getElementById('results-content-area');
+    if (resultsArea) {
+      if (lastRouteResult.isDirectTrain) {
+        renderDirectTrainsList(resultsArea);
+      } else {
+        renderContinuousResultsDOM(resultsArea, lastRouteResult);
+        applyContinuousMorph(currentSliderVal);
+      }
+    }
+  }
+
+  // 6. Screen 4: Passenger Details / Booking
+  const bookingHeaderTitle = document.getElementById('booking-header-title');
+  if (bookingHeaderTitle) bookingHeaderTitle.textContent = t('passengerDetailsTitle');
+
+  const lblUnchanged = document.getElementById('lbl-unchanged-screen');
+  if (lblUnchanged) lblUnchanged.textContent = t('unchangedScreenNotice');
+
+  const lblBoardingTitle = document.getElementById('lbl-boarding-station-title');
+  if (lblBoardingTitle) lblBoardingTitle.textContent = t('boardingStationLabel');
+
+  const lblChangeBoarding = document.getElementById('lbl-change-boarding');
+  if (lblChangeBoarding) lblChangeBoarding.textContent = t('changeLink');
+
+  const lblLoyaltyTitle = document.getElementById('lbl-loyalty-title');
+  if (lblLoyaltyTitle) lblLoyaltyTitle.textContent = t('loyaltyCardTitle');
+
+  const lblLoyaltyDesc = document.getElementById('lbl-loyalty-desc');
+  if (lblLoyaltyDesc) lblLoyaltyDesc.textContent = t('loyaltyCardDesc');
+
+  const lblEarnPoints = document.getElementById('lbl-earn-points');
+  if (lblEarnPoints) lblEarnPoints.textContent = ' ' + t('earnPoints');
+
+  const lblPayPoints = document.getElementById('lbl-pay-points');
+  if (lblPayPoints) lblPayPoints.textContent = ' ' + t('payPoints');
+
+  const lblSkipPoints = document.getElementById('lbl-skip-points');
+  if (lblSkipPoints) lblSkipPoints.textContent = ' ' + t('skipPoints');
+
+  const lblSelectPassTitle = document.getElementById('lbl-select-pass-title');
+  if (lblSelectPassTitle) lblSelectPassTitle.textContent = t('selectPassengerTitle');
+
+  const lblAddNew = document.getElementById('lbl-add-new');
+  if (lblAddNew) lblAddNew.textContent = t('addNewPass');
+
+  const lblAddExisting = document.getElementById('lbl-add-existing');
+  if (lblAddExisting) lblAddExisting.textContent = t('addExistingPass');
+
+  const lblChildNotice = document.getElementById('lbl-child-notice');
+  if (lblChildNotice) lblChildNotice.textContent = t('childFareNotice');
+
+  const lblPaymentWarning = document.getElementById('lbl-payment-warning');
+  if (lblPaymentWarning) lblPaymentWarning.textContent = t('paymentWarning');
+
+  const btnCompleteBooking = document.getElementById('btn-complete-booking');
+  if (btnCompleteBooking) btnCompleteBooking.textContent = t('confirmBookingBtn');
+
+  const lblModalSelectPassTitle = document.getElementById('lbl-modal-select-pass-title');
+  if (lblModalSelectPassTitle) lblModalSelectPassTitle.textContent = t('selectExistingPassModalTitle');
+
+  const btnModalSelectPass = document.getElementById('btn-modal-select-pass');
+  if (btnModalSelectPass) btnModalSelectPass.textContent = t('selectPassBtn');
+
+  const btnModalSkipPass = document.getElementById('btn-modal-skip-pass');
+  if (btnModalSkipPass) btnModalSkipPass.textContent = t('skipPassBtn');
+
+  // Update Booking Screen train summary if active
+  if (currentBookingData && currentScreen === 'screen-booking') {
+    handleBookingSelect(currentBookingData.choiceId, currentBookingData.customDirectDay);
+  }
+
+  // Station Picker Modal
+  const pickerTitle = document.getElementById('station-picker-modal-title');
+  if (pickerTitle) pickerTitle.textContent = isHi ? 'स्टेशन चुनें' : 'Select Station';
+
+  const pickerInput = document.getElementById('station-search-input');
+  if (pickerInput) {
+    pickerInput.placeholder = isHi
+      ? '🔍 स्टेशन का नाम या कोड खोजें (उदा. Pune, Howrah)...'
+      : '🔍 Search station name or code (e.g. Pune, Howrah)...';
+  }
+}
+
 // --- App Initialization on DOM Ready ---
 document.addEventListener('DOMContentLoaded', () => {
+  // Expose helpers globally for inline onclick handlers
+  window.navigateToScreen = navigateTo;
+  window.switchAppLanguage = switchAppLanguage;
+
   initSearchDate();
   populateStationSelects();
   updateDateDisplayAndChips();
   updateApiKeyHeaderBadge();
-  window.addEventListener('resize', updateResultsHeaderSticky);
+
+  // Language Switching Event Listeners (Header Pills across all screens)
+  document.querySelectorAll('.lang-toggle-pill-btn').forEach(btn => {
+    btn.addEventListener('click', e => {
+      const chosenLang = e.currentTarget.getAttribute('data-lang');
+      if (chosenLang) {
+        switchAppLanguage(chosenLang);
+      }
+    });
+  });
+
+  // Language Cards on Home Screen
+  document.getElementById('card-lang-en')?.addEventListener('click', () => switchAppLanguage('en'));
+  document.getElementById('card-lang-hi')?.addEventListener('click', () => switchAppLanguage('hi'));
+
+  // Initialize with current language
+  switchAppLanguage(getLanguage());
 
   // Interactive Origin & Destination station selectors
   document.getElementById('btn-select-from-station')?.addEventListener('click', () => {

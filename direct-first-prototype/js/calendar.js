@@ -4,9 +4,11 @@
  * and a popup dropdown calendar that appears on click and disappears upon date selection.
  */
 
-const DAYS_HEADER = ['S', 'M', 'T', 'W', 'T', 'F', 'S'];
-const FULL_DAYS = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
-const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+import { t, getLanguage, getMonthNameDisplay, getDayNameDisplay } from './i18n.js';
+
+const DAYS_HEADER_EN = ['S', 'M', 'T', 'W', 'T', 'F', 'S'];
+const DAYS_HEADER_HI = ['र', 'सो', 'मं', 'बु', 'गु', 'शु', 'श'];
+const FULL_DAYS_MAP = { Sun: 0, Mon: 1, Tue: 2, Wed: 3, Thu: 4, Fri: 5, Sat: 6 };
 
 /**
  * 1. Render Horizontal Date Strip with Side Calendar Symbol
@@ -15,7 +17,8 @@ export function renderHorizontalDateStrip(containerId, monthDirectDays, selected
   const container = document.getElementById(containerId);
   if (!container) return;
 
-  const monthName = MONTHS[selectedDate.getMonth()];
+  const isHi = getLanguage() === 'hi';
+  const monthName = getMonthNameDisplay(selectedDate.getMonth());
   const selectedDayNum = selectedDate.getDate();
 
   let html = `
@@ -23,11 +26,11 @@ export function renderHorizontalDateStrip(containerId, monthDirectDays, selected
       <div class="results-date-strip-header">
         <div style="display: flex; align-items: center; gap: 6px;">
           <span style="font-size: 11px; font-weight: 800; color: #0369a1; background: #e0f2fe; padding: 3px 8px; border-radius: 9999px;">
-            📅 Direct Trains
+            📅 ${isHi ? 'सीधी ट्रेनें' : 'Direct Trains'}
           </span>
-          <span style="font-size: 10px; color: #64748b; font-weight: 600;">(● Blue = Direct)</span>
+          <span style="font-size: 10px; color: #64748b; font-weight: 600;">(● ${isHi ? 'नीला = सीधी ट्रेन' : 'Blue = Direct'})</span>
         </div>
-        <button type="button" class="btn-calendar-symbol" id="btn-open-results-calendar-pop" title="Open full month calendar">
+        <button type="button" class="btn-calendar-symbol" id="btn-open-results-calendar-pop" title="${isHi ? 'पूरा कैलेंडर खोलें' : 'Open full month calendar'}">
           📅
         </button>
       </div>
@@ -37,12 +40,13 @@ export function renderHorizontalDateStrip(containerId, monthDirectDays, selected
 
   monthDirectDays.forEach(day => {
     const isSelected = day.dayNumber === selectedDayNum;
+    const dowLetter = day.dayOfWeek ? (isHi ? (DAYS_HEADER_HI[FULL_DAYS_MAP[day.dayOfWeek]] || day.dayOfWeek[0]) : day.dayOfWeek[0]) : '';
 
     html += `
       <button type="button" class="strip-day-chip ${day.hasDirect ? 'has-direct' : 'no-direct'} ${isSelected ? 'active-inspected' : ''}" data-day="${day.dayNumber}">
-        <div class="strip-chip-dow">${day.dayOfWeek ? day.dayOfWeek[0] : ''}</div>
+        <div class="strip-chip-dow">${dowLetter}</div>
         <div class="strip-chip-num">${day.dayNumber}</div>
-        <div class="strip-chip-dot">${day.hasDirect ? '● Direct' : '-'}</div>
+        <div class="strip-chip-dot">${day.hasDirect ? (isHi ? '● सीधी' : '● Direct') : '-'}</div>
       </button>
     `;
   });
@@ -93,24 +97,26 @@ export function openCalendarDropdownModal({ title, baseDate, monthDirectDays = [
     document.body.appendChild(modalOverlay);
   }
 
+  const isHi = getLanguage() === 'hi';
   const year = baseDate.getFullYear();
   const month = baseDate.getMonth();
-  const monthName = MONTHS[month];
+  const monthName = getMonthNameDisplay(month);
   const firstDayIndex = new Date(year, month, 1).getDay();
   const totalDays = new Date(year, month + 1, 0).getDate();
+  const daysHeader = isHi ? DAYS_HEADER_HI : DAYS_HEADER_EN;
 
   let html = `
     <div class="calendar-popover-card">
       <div class="popover-header">
         <div>
           <div class="popover-title">${title || `${monthName} ${year}`}</div>
-          <div style="font-size: 11px; color: #64748b; font-weight: 600;">Tap any date to select & apply</div>
+          <div style="font-size: 11px; color: #64748b; font-weight: 600;">${isHi ? 'तारीख चुनने के लिए किसी भी दिन पर टैप करें' : 'Tap any date to select & apply'}</div>
         </div>
         <button type="button" class="btn-close-popover" id="btn-close-popover-modal" aria-label="Close">✕</button>
       </div>
 
       <div class="popover-grid-head">
-        ${DAYS_HEADER.map(d => `<div>${d}</div>`).join('')}
+        ${daysHeader.map(d => `<div>${d}</div>`).join('')}
       </div>
 
       <div class="popover-grid-body">
@@ -131,7 +137,7 @@ export function openCalendarDropdownModal({ title, baseDate, monthDirectDays = [
     html += `
       <button type="button" class="popover-cell ${hasDirect ? 'has-direct' : 'no-direct'} ${isSelected ? 'selected' : ''}" data-popover-day="${d}">
         <span class="pop-day-num">${d}</span>
-        <span class="pop-day-dot">${hasDirect ? '● Direct' : '-'}</span>
+        <span class="pop-day-dot">${hasDirect ? (isHi ? '● सीधी' : '● Direct') : '-'}</span>
       </button>
     `;
   }
