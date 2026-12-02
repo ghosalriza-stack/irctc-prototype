@@ -876,18 +876,14 @@ export function renderContinuousResultsDOM(container, routeResult) {
         <span>${isHi ? '+ आज ही यात्रा करनी है? 2 विकल्प देखें (पास का स्टेशन / ब्रेक जर्नी)' : '+ Need to travel today? More options (Nearby Station / Break Journey)'}</span>
       </button>
 
-      <!-- 5. "MORE OPTIONS TO TRAVEL TODAY" SECTION (Clear Distinction) -->
+      <!-- 5. "MORE OPTIONS TO TRAVEL TODAY" SECTION HEADER -->
       <div id="more-today-options-section" style="display: flex; flex-direction: column; gap: 12px;">
         <div class="more-options-divider">
           <div class="more-options-title-row">
-            <span class="more-options-title">${isHi ? 'क्या आज ही यात्रा करनी है? अन्य विकल्प' : 'Need to travel today? More Options'}</span>
+            <span class="more-options-title">${isHi ? 'आज ही यात्रा करने के अन्य विकल्प' : 'More ways to travel today'}</span>
           </div>
           <div class="more-options-subtitle">
-            ${isHi ? 'आज कोई सीधी ट्रेन नहीं है, इसलिए इनमें से एक विकल्प चुनें:' : 'Since no direct train runs today, choose how you want to adjust your trip:'}
-          </div>
-          <div class="distinction-pills-row">
-            <span class="distinction-pill nearby">${isHi ? '📍 पास का बोर्डिंग स्टेशन' : '📍 Nearby Boarding Station'}</span>
-            <span class="distinction-pill break-journey">${isHi ? '🔀 यात्रा विभाजन (2 ट्रेनें)' : '🔀 Break the Journey (2 Trains)'}</span>
+            ${isHi ? 'पास के स्टेशन से बोर्ड करें या कनेक्टिंग ट्रेन चुनें' : 'Board from a nearby station or break your journey via a hub'}
           </div>
         </div>
 
