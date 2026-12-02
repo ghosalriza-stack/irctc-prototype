@@ -1074,8 +1074,8 @@ body {
 .more-options-divider {
   display: flex;
   flex-direction: column;
-  gap: 2px;
-  margin: 10px 0 2px 0;
+  gap: 3px;
+  margin: 12px 0 2px 0;
   padding: 4px 2px;
   background: transparent;
   border: none;
@@ -1090,14 +1090,15 @@ body {
 }
 
 .more-options-title {
-  font-size: 13.5px;
+  font-size: 16px;
   font-weight: 800;
-  letter-spacing: 0.1px;
+  letter-spacing: -0.1px;
+  line-height: 1.3;
   color: #0f172a;
 }
 
 .more-options-subtitle {
-  font-size: 12px;
+  font-size: 12.5px;
   color: #64748b;
   font-weight: 500;
   line-height: 1.35;
